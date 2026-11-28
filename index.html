@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEARNEX — ศูนย์รวมการเรียนรู้ออนไลน์อัจฉริยะ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for Analytics Report -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // ชุดสีหลักของ LEARNEX: น้ำเงิน (Royal Blue) - เหลือง (Vibrant Gold) - ม่วง (Deep Purple)
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            lxBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            },
+            lxPurple: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+              900: '#581c87',
+            },
+            lxYellow: {
+              50: '#fefce8',
+              100: '#fef9c3',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ลวดลายพื้นหลังสไตล์ AI Neural Grid */
+    .ai-grid-bg {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .ai-hero-mesh {
+      background-image:
+        radial-gradient(at 0% 0%, rgba(30, 58, 138, 1) 0px, transparent 55%),
+        radial-gradient(at 100% 0%, rgba(126, 34, 206, 0.95) 0px, transparent 55%),
+        radial-gradient(at 85% 100%, rgba(234, 179, 8, 0.35) 0px, transparent 50%),
+        linear-gradient(135deg, #1e3a8a 0%, #3b0764 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 ai-grid-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="p-2.5 bg-rose-50 rounded-xl">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-semibold text-slate-900">ยืนยันการดำเนินการ</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">คุณแน่ใจหรือไม่ว่าต้องการดำเนินการนี้?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">ยกเลิก</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- Brand Logo: LEARNEX AI -->
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="navigate('home')">
+          <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-lxBlue-600 via-lxPurple-600 to-lxPurple-700 flex items-center justify-center text-lxYellow-300 shadow-md shadow-lxPurple-600/25 group-hover:scale-105 transition">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-lxYellow-400 ring-2 ring-white"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-xl tracking-tight text-slate-900 leading-none">
+                LEARN<span class="bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 bg-clip-text text-transparent">EX</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-md bg-lxYellow-400/20 border border-lxYellow-500/30 text-[10px] font-bold text-lxPurple-800 tracking-wider">AI</span>
+            </div>
+            <span class="text-[11px] text-slate-500 font-medium block mt-0.5">Learning & Experience Platform for AI and Digital Literacy</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1.5" id="desktop-nav">
+          <button onclick="navigate('home')" data-nav="home" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4"></i> คลังบทเรียน
+          </button>
+          <button onclick="navigate('my-learning')" data-nav="my-learning" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4"></i> การเรียนของฉัน
+          </button>
+          <button onclick="navigate('reports')" data-nav="reports" id="nav-reports" class="nav-btn hidden px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> หน้ารายงาน
+          </button>
+          <button onclick="navigate('admin')" data-nav="admin" id="nav-admin" class="nav-btn hidden px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4"></i> จัดการเนื้อหา
+          </button>
+        </nav>
+
+        <!-- Right Auth Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Logged Out State -->
+          <div id="auth-buttons" class="flex items-center gap-2">
+            <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 hover:text-lxBlue-700 transition">เข้าสู่ระบบ</button>
+            <button onclick="openAuthModal('register')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 text-white hover:opacity-95 shadow-sm shadow-lxPurple-600/20 transition flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-lxYellow-300"></i> สมัครสมาชิก
+            </button>
+          </div>
+
+          <!-- Logged In Profile -->
+          <div id="user-profile-menu" class="hidden items-center gap-2.5">
+            <div class="text-right hidden sm:block">
+              <div id="user-display-name" class="text-sm font-semibold text-slate-800 leading-tight">ผู้ใช้งาน</div>
+              <div id="user-display-role" class="text-[11px] font-semibold text-lxPurple-600">ผู้เรียน</div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-lxBlue-600 to-lxPurple-600 text-lxYellow-300 font-bold flex items-center justify-center text-sm shadow-sm ring-2 ring-lxYellow-400/50" id="user-avatar">U</div>
+            <button onclick="logout()" title="ออกจากระบบ" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Mobile Menu Toggle -->
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
+        <i data-lucide="compass" class="w-4 h-4 text-lxBlue-600"></i> คลังบทเรียน
+      </button>
+      <button onclick="navigate('my-learning'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
+        <i data-lucide="award" class="w-4 h-4 text-lxPurple-600"></i> การเรียนของฉัน
+      </button>
+      <button onclick="navigate('reports'); toggleMobileMenu()" id="mobile-nav-reports" class="hidden w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 text-lxBlue-600"></i> หน้ารายงาน
+      </button>
+      <button onclick="navigate('admin'); toggleMobileMenu()" id="mobile-nav-admin" class="hidden w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
+        <i data-lucide="sliders" class="w-4 h-4 text-lxPurple-600"></i> จัดการเนื้อหา
+      </button>
+    </div>
+  </header>
+
+  <!-- Demo Mode Quick Switcher Bar (ซ่อนได้โดยตั้งค่า ENABLE_DEMO_MODE = false) -->
+  <div id="demo-mode-bar" class="hidden bg-gradient-to-r from-lxBlue-900 via-lxPurple-900 to-lxBlue-900 text-white border-b border-lxYellow-400/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-lxYellow-400 text-slate-950 font-bold text-[11px]">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> โหมดทดสอบ
+        </span>
+        <span class="text-blue-100">ทดลองสลับมุมมองการใช้งานก่อนเปิดใช้งานจริง:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="enterDemoMode('admin')" id="demo-btn-admin" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lxPurple-600 hover:bg-lxPurple-500 text-white border border-lxYellow-300/40 shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-lxYellow-300"></i> ทดสอบเป็น Admin
+        </button>
+        <button onclick="enterDemoMode('student')" id="demo-btn-student" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lxBlue-600 hover:bg-lxBlue-500 text-white border border-white/20 shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-lxYellow-300"></i> ทดสอบเป็นนักเรียน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: HOME / LEARNING HUB ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Modern AI Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl ai-hero-mesh text-white p-7 sm:p-11 shadow-2xl border border-white/10">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-lxYellow-300 border border-lxYellow-400/30">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-lxYellow-400"></i> AI-Powered Smart Learning Platform
+            </div>
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+              ยกระดับการเรียนรู้ไร้ขีดจำกัด <br class="hidden sm:block" />
+              ด้วยพลังแห่ง <span class="bg-gradient-to-r from-lxYellow-300 via-lxYellow-400 to-amber-200 bg-clip-text text-transparent">LEARNEX AI</span>
+            </h1>
+            <p class="text-blue-100/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+              ศูนย์รวมคลังความรู้ วิดีโอการสอน และภารกิจเกมฝึกคิดเชิงโต้ตอบสำหรับนักเรียนและผู้สนใจทั่วไป พร้อมผู้ช่วย AI สรุปประเด็นสำคัญและระบบติดตามความก้าวหน้าเฉพาะบุคคล
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a href="#courses-section" class="px-6 py-3 rounded-xl bg-lxYellow-400 text-slate-950 font-bold text-sm hover:bg-lxYellow-300 transition shadow-lg shadow-lxYellow-500/25 flex items-center gap-2">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> สำรวจคลังบทเรียน
+              </a>
+              <button onclick="openSmartPick()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm backdrop-blur-md border border-white/20 transition flex items-center gap-2">
+                <i data-lucide="wand-2" class="w-4 h-4 text-lxYellow-300"></i> ให้ AI แนะนำบทเรียนวันนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Feature Highlight Card -->
+          <div class="lg:col-span-4 hidden lg:block">
+            <div class="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 space-y-4 shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-lxYellow-300 flex items-center gap-1.5">
+                  <i data-lucide="bot" class="w-4 h-4"></i> LEARNEX AI Companion
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-semibold">พร้อมใช้งาน</span>
+              </div>
+              <div class="space-y-2.5 text-xs text-blue-100">
+                <div class="p-3 rounded-xl bg-slate-950/30 border border-white/10 flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-lxYellow-400 shrink-0 mt-0.5"></i>
+                  <span>สรุปใจความสำคัญของบทเรียนอัตโนมัติในคลิกเดียว</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950/30 border border-white/10 flex items-start gap-2.5">
+                  <i data-lucide="gamepad-2" class="w-4 h-4 text-lxYellow-400 shrink-0 mt-0.5"></i>
+                  <span>มินิเกมฝึกคิดหลังดูคลิปครบทุกบท ช่วยให้เข้าใจและนำไปใช้ได้จริง</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decorative Glow Circles -->
+        <div class="absolute -right-12 -bottom-16 w-80 h-80 rounded-full bg-lxPurple-500/30 blur-3xl pointer-events-none"></div>
+        <div class="absolute right-24 -top-16 w-64 h-64 rounded-full bg-lxYellow-400/20 blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- Search & Category Filter Bar -->
+      <div id="courses-section" class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-5 h-5 text-lxPurple-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-input" oninput="renderCourses()" placeholder="ค้นหาบทเรียน หัวข้อที่สนใจ หรือชื่อผู้สอน..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lxBlue-500 focus:bg-white transition" />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0" id="category-filters">
+          <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 text-white whitespace-nowrap transition">ทั้งหมด</button>
+          <button onclick="setCategory('AI & โลกออนไลน์')" data-cat="AI & โลกออนไลน์" class="cat-btn px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-lxBlue-50 hover:text-lxBlue-700 whitespace-nowrap transition">AI & โลกออนไลน์</button>
+          <button onclick="setCategory('รู้เท่าทันข้อมูล')" data-cat="รู้เท่าทันข้อมูล" class="cat-btn px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-lxBlue-50 hover:text-lxBlue-700 whitespace-nowrap transition">รู้เท่าทันข้อมูล</button>
+          <button onclick="setCategory('ปลอดภัยจากสแกมเมอร์')" data-cat="ปลอดภัยจากสแกมเมอร์" class="cat-btn px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-lxBlue-50 hover:text-lxBlue-700 whitespace-nowrap transition">ปลอดภัยจากสแกมเมอร์</button>
+          <button onclick="setCategory('พลเมืองดิจิทัล')" data-cat="พลเมืองดิจิทัล" class="cat-btn px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-lxBlue-50 hover:text-lxBlue-700 whitespace-nowrap transition">พลเมืองดิจิทัล</button>
+        </div>
+      </div>
+
+      <!-- Courses Grid -->
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-lxPurple-600"></i> บทเรียนทั้งหมด (<span id="course-count">0</span>)
+          </h2>
+          <button onclick="syncFromBackend(true)" class="text-xs font-semibold text-lxBlue-700 hover:text-lxPurple-700 flex items-center gap-1.5 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="sync-icon"></i> อัปเดตเนื้อหาล่าสุด
+          </button>
+        </div>
+        <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Course Cards Injected Here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LESSON VIEWER + AI STUDY ASSISTANT + MINI-GAME ==================== -->
+    <section id="view-lesson" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigate('home')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-lxBlue-600 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับสู่คลังบทเรียน
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="scroll-to-game-btn" onclick="scrollToMiniGame()" class="inline-flex items-center gap-2 text-sm font-bold text-white bg-gradient-to-r from-lxPurple-600 to-lxBlue-600 hover:opacity-95 px-4 py-2 rounded-xl shadow-sm transition">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-lxYellow-300"></i> เล่นมินิเกมฝึกคิด
+          </button>
+          <button onclick="generateAiSummary()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-950 bg-gradient-to-r from-lxYellow-300 to-lxYellow-400 hover:opacity-95 px-4 py-2 rounded-xl shadow-sm transition">
+            <i data-lucide="sparkles" class="w-4 h-4 text-lxPurple-700"></i> ให้ AI สรุปประเด็นสำคัญ
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Summary Box (Hidden until triggered) -->
+      <div id="ai-summary-panel" class="hidden bg-gradient-to-r from-lxBlue-900 via-lxPurple-900 to-slate-900 text-white rounded-3xl p-6 shadow-xl border border-lxPurple-500/30 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-lxYellow-300 font-bold text-sm">
+            <i data-lucide="bot" class="w-5 h-5"></i> LEARNEX AI Smart Summary — สรุปสาระสำคัญอัตโนมัติ
+          </div>
+          <button onclick="document.getElementById('ai-summary-panel').classList.add('hidden')" class="text-slate-300 hover:text-white p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="ai-summary-content" class="text-sm text-blue-100 leading-relaxed space-y-2"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Video / Media Container -->
+        <div id="lesson-media-container" class="bg-slate-950 aspect-video w-full max-h-[520px] flex items-center justify-center relative">
+          <!-- YouTube iframe or Banner injected here -->
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span id="lesson-category" class="px-3 py-1 rounded-full text-xs font-semibold bg-lxPurple-50 text-lxPurple-700 border border-lxPurple-100">หมวดหมู่</span>
+                <span id="lesson-duration" class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 15 นาที</span>
+              </div>
+              <h1 id="lesson-title" class="text-2xl sm:text-3xl font-bold text-slate-900">ชื่อบทเรียน</h1>
+              <p id="lesson-instructor" class="text-sm text-slate-500">โดย ผู้สอน</p>
+            </div>
+
+            <button id="complete-lesson-btn" onclick="toggleCompleteLesson()" class="px-5 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm shrink-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i> <span>บันทึกว่าเรียนจบแล้ว</span>
+            </button>
+          </div>
+
+          <!-- Lesson Rich Content -->
+          <div class="prose max-w-none">
+            <h3 class="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-lxYellow-400 inline-block"></span> รายละเอียดและเนื้อหาบทเรียน
+            </h3>
+            <div id="lesson-content" class="text-slate-700 leading-relaxed whitespace-pre-line text-sm sm:text-base bg-slate-50 p-5 rounded-2xl border border-slate-100">
+              เนื้อหาบทเรียน...
+            </div>
+          </div>
+
+          <!-- Interactive Mini-Game Section (หลังดูคลิปจบ) -->
+          <div id="lesson-game-section" class="pt-4 scroll-mt-24">
+            <div class="rounded-3xl bg-gradient-to-br from-lxBlue-900 via-lxPurple-900 to-slate-900 p-6 sm:p-8 text-white shadow-xl border border-lxPurple-400/30 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-lxYellow-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
+                    <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-lxYellow-300">จังหวะฝึกคิดหลังดูคลิป (Interactive Mission)</span>
+                    <h3 id="game-title" class="text-lg sm:text-xl font-bold text-white">ภารกิจฝึกคิดพิชิตด่าน AI</h3>
+                  </div>
+                </div>
+                <div id="game-score-badge" class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-lxYellow-300">
+                  คะแนนภารกิจ: 0 / 0
+                </div>
+              </div>
+
+              <p id="game-instruction" class="text-sm text-blue-100 leading-relaxed"></p>
+
+              <!-- Game Interactive Board -->
+              <div id="game-board" class="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15">
+                <!-- Game content rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MY LEARNING ==================== -->
+    <section id="view-my-learning" class="hidden space-y-6">
+      <div class="ai-hero-mesh text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-lxYellow-300 mb-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Personal Learning Dashboard
+          </span>
+          <h1 class="text-2xl font-bold">เส้นทางการเรียนรู้ของฉัน</h1>
+          <p class="text-sm text-blue-200 mt-1">ติดตามความคืบหน้าและประวัติการเข้าเรียนของคุณบน LEARNEX</p>
+        </div>
+        <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/15">
+          <div class="text-center">
+            <div id="my-completed-count" class="text-2xl font-bold text-lxYellow-300">0</div>
+            <div class="text-xs text-blue-100 font-medium">เรียนจบแล้ว</div>
+          </div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <div class="text-center">
+            <div id="my-progress-percent" class="text-2xl font-bold text-emerald-300">0%</div>
+            <div class="text-xs text-emerald-100 font-medium">ความสำเร็จรวม</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="my-learning-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Enrolled/Completed items injected here -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: REPORTS & ANALYTICS ==================== -->
+    <section id="view-reports" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-6 h-6 text-lxBlue-600"></i> หน้ารายงานและสถิติการเรียนรู้
+          </h1>
+          <p class="text-sm text-slate-500">ภาพรวมจำนวนผู้เรียน ยอดเข้าชมบทเรียน และอัตราการเรียนจบ</p>
+        </div>
+        <button onclick="exportReportCSV()" class="px-4 py-2.5 rounded-xl bg-lxYellow-400 hover:bg-lxYellow-300 text-slate-950 text-sm font-bold shadow-sm flex items-center gap-2 self-start transition">
+          <i data-lucide="download" class="w-4 h-4"></i> ส่งออกรายงาน (CSV)
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-lxBlue-600">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">ผู้เรียนในระบบ</span>
+            <i data-lucide="users" class="w-4 h-4 text-lxBlue-600"></i>
+          </div>
+          <div id="stat-total-users" class="text-2xl font-bold text-slate-900">0</div>
+          <div class="text-xs text-lxBlue-600 mt-1 font-medium">บัญชีสมาชิกทั้งหมด</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-lxPurple-600">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">บทเรียนทั้งหมด</span>
+            <i data-lucide="book-open" class="w-4 h-4 text-lxPurple-600"></i>
+          </div>
+          <div id="stat-total-courses" class="text-2xl font-bold text-slate-900">0</div>
+          <div class="text-xs text-slate-500 mt-1">พร้อมให้เข้าเรียน</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-lxYellow-400">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">ยอดเข้าชมรวม</span>
+            <i data-lucide="eye" class="w-4 h-4 text-lxYellow-600"></i>
+          </div>
+          <div id="stat-total-views" class="text-2xl font-bold text-slate-900">0</div>
+          <div class="text-xs text-slate-500 mt-1">ครั้งที่เปิดดูเนื้อหา</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-emerald-500">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-medium">การเรียนจบสะสม</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="stat-total-completions" class="text-2xl font-bold text-slate-900">0</div>
+          <div class="text-xs text-emerald-600 mt-1 font-medium">รายการสำเร็จ</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-4">สัดส่วนบทเรียนแยกตามหมวดหมู่</h3>
+          <div class="h-64">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-4">ยอดเข้าชมบทเรียนยอดนิยม (Top 5)</h3>
+          <div class="h-64">
+            <canvas id="viewsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-800">ตารางสรุปสถิติรายบทเรียน</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                <th class="py-3.5 px-4 font-semibold">ชื่อบทเรียน</th>
+                <th class="py-3.5 px-4 font-semibold">หมวดหมู่</th>
+                <th class="py-3.5 px-4 font-semibold">ผู้สอน</th>
+                <th class="py-3.5 px-4 font-semibold text-center">ยอดเข้าชม</th>
+                <th class="py-3.5 px-4 font-semibold text-center">เรียนจบแล้ว</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: ADMIN BACKEND STUDIO ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-lxPurple-50 text-lxPurple-700 text-xs font-semibold mb-2">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i> ระบบจัดการหลังบ้าน LEARNEX Admin
+          </span>
+          <h1 class="text-2xl font-bold text-slate-900">จัดการบทเรียน มินิเกม และสมาชิก</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openCourseEditor()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 hover:opacity-95 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-lxYellow-300"></i> เพิ่มบทเรียนใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-2 border-b border-slate-200 pb-2">
+        <button onclick="switchAdminTab('courses')" id="admin-tab-courses" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lxBlue-600 text-white transition">จัดการเนื้อหาบทเรียน & มินิเกม</button>
+        <button onclick="switchAdminTab('users')" id="admin-tab-users" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">จัดการสมาชิก & สิทธิ์</button>
+      </div>
+
+      <!-- Admin Tab 1: Course Management -->
+      <div id="admin-panel-courses" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                <th class="py-3.5 px-4 font-semibold">บทเรียน</th>
+                <th class="py-3.5 px-4 font-semibold">หมวดหมู่</th>
+                <th class="py-3.5 px-4 font-semibold">มินิเกมฝึกคิด</th>
+                <th class="py-3.5 px-4 font-semibold text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-courses-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Admin course rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: Users Management -->
+      <div id="admin-panel-users" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-lxBlue-50/70 border-b border-lxBlue-100 flex items-center gap-2 text-xs text-lxBlue-900">
+          <i data-lucide="lock" class="w-4 h-4 text-lxBlue-600 shrink-0"></i>
+          <span>บัญชีสมาชิกทุกคนได้รับการปกป้องรหัสผ่านด้วยการเข้ารหัสระดับสูง ไม่สามารถดูรหัสผ่านจริงย้อนกลับได้</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                <th class="py-3.5 px-4 font-semibold">ชื่อ-นามสกุล</th>
+                <th class="py-3.5 px-4 font-semibold">อีเมล</th>
+                <th class="py-3.5 px-4 font-semibold">บทบาท (Role)</th>
+                <th class="py-3.5 px-4 font-semibold">สถานะความปลอดภัย</th>
+                <th class="py-3.5 px-4 font-semibold text-right">เปลี่ยนสิทธิ์</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Admin users rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white/90 border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-slate-900">LEARN<span class="text-lxPurple-600">EX</span></span>
+        <span>— Learning Management System</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1 text-lxPurple-700 font-medium"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ระบบปกป้องข้อมูลส่วนบุคคลขั้นสูง</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: AUTH (LOGIN / REGISTER) ==================== -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+      <button onclick="closeAuthModal()" class="absolute right-5 top-5 p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Logo Header in Modal -->
+      <div class="flex items-center gap-2 mb-5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-lxBlue-600 to-lxPurple-600 flex items-center justify-center text-lxYellow-300">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+        </div>
+        <span class="font-extrabold text-lg text-slate-900">LEARN<span class="text-lxPurple-600">EX</span></span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 bg-slate-100 p-1 rounded-2xl mb-6">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-sm transition">เข้าสู่ระบบ</button>
+        <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-600 transition">สมัครบัญชีใหม่</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">อีเมลผู้ใช้งาน</label>
+          <input type="email" id="login-email" required placeholder="name@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">รหัสผ่าน</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+        </div>
+        <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 hover:opacity-95 text-white font-semibold text-sm shadow-md shadow-lxPurple-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ
+        </button>
+
+        <!-- Quick Demo Login Section inside Modal -->
+        <div id="modal-demo-section" class="hidden pt-4 border-t border-slate-100 space-y-2.5">
+          <div class="text-center text-[11px] font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-lxPurple-600"></i> ทดลองเข้าใช้งานด่วน (ไม่ต้องสมัครสมาชิก)
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="enterDemoMode('admin')" class="py-2.5 px-3 rounded-xl bg-lxPurple-50 hover:bg-lxPurple-100 border border-lxPurple-200 text-lxPurple-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-lxPurple-600"></i> โหมด Admin
+            </button>
+            <button type="button" onclick="enterDemoMode('student')" class="py-2.5 px-3 rounded-xl bg-lxBlue-50 hover:bg-lxBlue-100 border border-lxBlue-200 text-lxBlue-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-lxBlue-600"></i> โหมดนักเรียน
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อ - นามสกุล</label>
+          <input type="text" id="reg-name" required placeholder="เช่น สมชาย ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">อีเมล</label>
+          <input type="email" id="reg-email" required placeholder="name@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label>
+          <input type="password" id="reg-password" required minlength="8" oninput="checkPasswordStrength(this.value)" placeholder="ผสมตัวพิมพ์ใหญ่ เล็ก และตัวเลข" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          <!-- Password Strength Bar -->
+          <div class="mt-2">
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="pwd-strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
+            </div>
+            <p id="pwd-strength-text" class="text-[11px] text-slate-500 mt-1">ความปลอดภัย: กรุณากรอกรหัสผ่าน</p>
+          </div>
+        </div>
+        <div class="bg-lxBlue-50/70 p-3 rounded-xl border border-lxBlue-100 flex items-start gap-2.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-lxBlue-600 shrink-0 mt-0.5"></i>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            รหัสผ่านของคุณจะถูกเข้ารหัสความปลอดภัยขั้นสูงทันทีบนอุปกรณ์ของคุณ เพื่อความเป็นส่วนตัวสูงสุด
+          </p>
+        </div>
+        <button type="submit" id="reg-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 hover:opacity-95 text-white font-semibold text-sm shadow-md shadow-lxPurple-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> สร้างบัญชีผู้เรียน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: EASY COURSE & MINI-GAME EDITOR (ADMIN) ==================== -->
+  <div id="editor-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-start justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
+      <div class="flex justify-between items-center mb-6">
+        <h2 id="editor-modal-title" class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-lxPurple-600"></i> เพิ่มเนื้อหาบทเรียนและมินิเกม
+        </h2>
+        <button onclick="closeCourseEditor()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="course-form" onsubmit="saveCourse(event)" class="space-y-5">
+        <input type="hidden" id="edit-course-id" />
+
+        <!-- ข้อมูลพื้นฐานบทเรียน -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อบทเรียน *</label>
+            <input type="text" id="edit-title" required placeholder="เช่น บทที่ 6: การสร้างสรรค์งานด้วย AI" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">หมวดหมู่ *</label>
+            <select id="edit-category" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none bg-white">
+              <option value="AI & โลกออนไลน์">AI & โลกออนไลน์</option>
+              <option value="รู้เท่าทันข้อมูล">รู้เท่าทันข้อมูล</option>
+              <option value="ปลอดภัยจากสแกมเมอร์">ปลอดภัยจากสแกมเมอร์</option>
+              <option value="พลเมืองดิจิทัล">พลเมืองดิจิทัล</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผู้สอน / วิทยากร *</label>
+            <input type="text" id="edit-instructor" required placeholder="เช่น ทีมครู LEARNEX AI" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ระยะเวลาเรียนโดยประมาณ</label>
+            <input type="text" id="edit-duration" placeholder="เช่น 15 นาที" value="15 นาที" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ลิงก์วิดีโอ YouTube (ไม่บังคับ)</label>
+            <input type="url" id="edit-video" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ลิงก์รูปภาพหน้าปก (ไม่บังคับ)</label>
+            <input type="url" id="edit-cover" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">เนื้อหาบทเรียน / สรุปบทความ *</label>
+          <textarea id="edit-content" rows="4" required placeholder="พิมพ์เนื้อหาการสอน สรุปประเด็นสำคัญ หรือรายละเอียดประกอบการเรียนที่นี่..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-lxBlue-500 focus:outline-none"></textarea>
+        </div>
+
+        <!-- กล่องตั้งค่ามินิเกมฝึกคิดหลังดูคลิป (Mini-Game Builder) -->
+        <div class="rounded-2xl bg-lxPurple-50/70 border border-lxPurple-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-lxPurple-600 text-lxYellow-300 flex items-center justify-center">
+                <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-lxPurple-900">ตั้งค่ามินิเกมฝึกคิดหลังดูคลิป</h3>
+                <p class="text-[11px] text-slate-500">สร้างภารกิจถาม-ตอบพร้อมคำอธิบายให้เด็กเล่นได้ทันทีหลังดูวิดีโอจบ</p>
+              </div>
+            </div>
+            <button type="button" onclick="addGameQuestionRow()" class="px-3.5 py-2 rounded-xl bg-lxPurple-600 hover:bg-lxPurple-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มข้อคำถามเกม
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชื่อภารกิจมินิเกม</label>
+              <input type="text" id="edit-game-title" placeholder="เช่น ภารกิจพิชิตด่านแยกแยะ AI" class="w-full px-3.5 py-2 rounded-xl border border-lxPurple-200 bg-white text-xs focus:ring-2 focus:ring-lxPurple-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">คำแนะนำ / กติกาการเล่น</label>
+              <input type="text" id="edit-game-instruction" placeholder="เช่น อ่านสถานการณ์แล้วเลือกวิธีรับมือที่ถูกต้อง" class="w-full px-3.5 py-2 rounded-xl border border-lxPurple-200 bg-white text-xs focus:ring-2 focus:ring-lxPurple-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Dynamic Questions List -->
+          <div id="game-questions-editor" class="space-y-3">
+            <!-- Question rows injected here -->
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeCourseEditor()" class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 hover:opacity-95 text-white shadow-md transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> บันทึกบทเรียน
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // [สำคัญ 1] วาง Web App URL (ที่ลงท้ายด้วย /exec) จาก Google Apps Script ของคุณที่นี่
+    // ตัวอย่าง: const WEB_APP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    // =========================================================================
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxNbFfHk8Sb3q5GvuiMqJf7GfXXtUphaUpEpYPuLHTbOmYLUNJku16QaWPp8eZ_vfWD/exec";
+
+    // =========================================================================
+    // [สำคัญ 2] เปิด/ปิด ปุ่มโหมดทดสอบ Admin และ นักเรียน
+    // - true  = แสดงปุ่มทดลองใช้งาน Admin และ นักเรียน (เหมาะสำหรับทดลองก่อนเปิดใช้งานจริง)
+    // - false = ซ่อนปุ่มโหมดทดสอบทั้งหมด (เปลี่ยนเป็น false เมื่อเปิดใช้งานจริงบน GitHub)
+    // =========================================================================
+    const ENABLE_DEMO_MODE = true;
+
+    const STORAGE_KEYS = {
+      SESSION: 'learnex_session_user',
+      USERS: 'learnex_fallback_users',
+      COURSES: 'learnex_p6_courses_v2',
+      PROGRESS: 'learnex_fallback_progress'
+    };
+
+    let state = {
+      currentUser: JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null'),
+      courses: [],
+      users: [],
+      progress: [],
+      selectedCategory: 'ALL',
+      activeCourseId: null,
+      activeGameData: null,
+      gameState: { step: 0, score: 0, answered: false },
+      charts: { category: null, views: null }
+    };
+
+    // หลักสูตรครบทั้ง 5 บทเรียนสำหรับ ป.6
+    const INITIAL_COURSES = [
+      {
+        id: 'CH01',
+        title: 'บทที่ 1: AI และโลกออนไลน์รอบตัวเรา',
+        category: 'AI & โลกออนไลน์',
+        instructor: 'ทีมครู LEARNEX AI (ระดับชั้น ป.6)',
+        duration: '15 นาที',
+        videoUrl: 'https://www.youtube.com/watch?v=ad79nYk2keg',
+        coverUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
+        content: '🎯 โฟกัสของบทเรียน:\nแยกให้ออกว่าอะไรคือ AI (ปัญญาประดิษฐ์ที่เรียนรู้และคาดเดาได้) และอะไรคือโปรแกรมทำงานตามคำสั่งตายตัว รวมถึงเข้าใจว่าบนโลกออนไลน์มีทั้งประโยชน์และความเสี่ยงปะปนกันอยู่\n\n📌 สิ่งสำคัญที่ต้องรู้:\n1. โปรแกรมคำสั่งตายตัว: ทำงานตามสูตรเป๊ะๆ เช่น เครื่องคิดเลข (กด 2+2 ได้ 4 เสมอ) หรือนาฬิกาปลุก\n2. ระบบที่ใช้ AI: เรียนรู้พฤติกรรมของเราได้ เช่น ระบบแนะนำคลิป YouTube/TikTok, ฟิลเตอร์แต่งหน้าในกล้อง หรือแชตบอทถามตอบ\n3. ความเสี่ยงที่แฝงอยู่: ระบบแนะนำคลิปอาจทำให้เราดูเพลินจนติดหน้าจอ หรือเห็นแต่ข้อมูลด้านเดียว',
+        views: 145,
+        createdAt: '2026-11-20'
+      },
+      {
+        id: 'CH02',
+        title: 'บทที่ 2: AI แต่งเรื่องเก่ง และกับดักข้อมูลหลอกลวง',
+        category: 'รู้เท่าทันข้อมูล',
+        instructor: 'ทีมครู LEARNEX AI (ระดับชั้น ป.6)',
+        duration: '15 นาที',
+        videoUrl: 'https://www.youtube.com/watch?v=xxpc-HPKN28',
+        coverUrl: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80',
+        content: '🎯 โฟกัสของบทเรียน:\nเข้าใจว่าทำไม AI ถึงตอบผิดหรือแต่งเรื่องเนียนๆ ได้ (อาการหลอนของ AI หรือ Hallucination เหมือนคนเดาคำตอบแบบมั่นใจ) และเชื่อมโยงไปสู่การรู้เท่าทันข่าวลือ ข่าวปลอม หรือข้อความชวนเชื่อที่ปั่นให้คนรีบเชื่อโดยไม่เช็ก\n\n📌 คาถา 3 ข้อก่อนเชื่อและแชร์:\n1. จริงไหม? — ข้อมูลนี้สมเหตุสมผลหรือเวอร์เกินจริงหรือไม่\n2. มีหลักฐานไหม? — มาจากแหล่งข่าวหรือหน่วยงานที่น่าเชื่อถือหรือเปล่า\n3. กำลังปั่นให้รีบเชื่อ/รีบแชร์ไหม? — ใช้คำพาดหัวตกใจ เช่น "ด่วนที่สุด!", "ไม่แชร์ถือว่าพลาด!" เพื่อหลอกให้เรากดแชร์ทันที',
+        views: 128,
+        createdAt: '2026-11-21'
+      },
+      {
+        id: 'CH03',
+        title: 'บทที่ 3: สแกมเมอร์ยุคใหม่ ใช้ทั้งกลเก่าและกล AI',
+        category: 'ปลอดภัยจากสแกมเมอร์',
+        instructor: 'ทีมครู LEARNEX AI (ระดับชั้น ป.6)',
+        duration: '18 นาที',
+        videoUrl: 'https://www.youtube.com/watch?v=ad79nYk2keg',
+        coverUrl: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80',
+        content: '🎯 โฟกัสของบทเรียน:\nรวมกลโกงที่เด็กเจอบ่อยตั้งแต่อดีตจนถึงยุค AI เพื่อไม่ให้หลงกลตกเป็นเหยื่อมิจฉาชีพ\n\n📌 กลโกงยอดฮิตที่ต้องระวัง:\n1. กลเก่าสุดคลาสสิก: ลิงก์แจกไอเทมเกมฟรี เพชรฟรี สกินฟรี หรือทักมาบอกว่า "คุณคือผู้โชคดีได้รับรางวัลใหญ่"\n2. กล AI ยุคใหม่ (Deepfake & Voice Clone): มิจฉาชีพใช้ AI ปลอมเสียงหรือปลอมใบหน้าเป็นคนรู้จัก ครู หรือคนดัง โทรหรือส่งคลิปมาหลอกให้ตายใจและขอให้โอนเงินหรือส่งรหัสยืนยัน',
+        views: 156,
+        createdAt: '2026-11-22'
+      },
+      {
+        id: 'CH04',
+        title: 'บทที่ 4: ปกป้องความลับ และตั้งการ์ดรับมือสแกมเมอร์',
+        category: 'ปลอดภัยจากสแกมเมอร์',
+        instructor: 'ทีมครู LEARNEX AI (ระดับชั้น ป.6)',
+        duration: '15 นาที',
+        videoUrl: 'https://www.youtube.com/watch?v=xxpc-HPKN28',
+        coverUrl: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=800&q=80',
+        content: '🎯 โฟกัสของบทเรียน:\nรู้จักข้อมูลส่วนตัวที่ไม่ควรบอกใครหรือพิมพ์ลงในเว็บ/AI แปลกๆ และฝึกสเต็ปตั้งสติเวลาเจอเรื่องน่าสงสัย\n\n📌 สเต็ปตั้งการ์ด 4 ขั้นเมื่อเจอเรื่องน่าสงสัย:\n1. หยุดคิด (Stop) — อย่าเพิ่งรีบทำตามคำสั่งหรือความตกใจ\n2. ไม่กดลิงก์มั่ว (Don\'t Click) — ลิงก์แปลกปลอมอาจดูดข้อมูลในเครื่อง\n3. ไม่ให้รหัสผ่านและข้อมูลลับ (Keep Secret) — เช่น รหัสผ่านเกม/อีเมล, รหัส OTP, เลขบัตรประชาชน, ที่อยู่บ้าน, ชื่อโรงเรียน\n4. ทักบอกครูหรือผู้ปกครองทันที (Tell Trusted Adults)',
+        views: 139,
+        createdAt: '2026-11-23'
+      },
+      {
+        id: 'CH05',
+        title: 'บทที่ 5: พลเมืองดิจิทัลยุค AI ฉลาดใช้ ไม่ตกเป็นเหยื่อ และไม่ทำร้ายใคร',
+        category: 'พลเมืองดิจิทัล',
+        instructor: 'ทีมครู LEARNEX AI (ระดับชั้น ป.6)',
+        duration: '20 นาที',
+        videoUrl: 'https://www.youtube.com/watch?v=ad79nYk2keg',
+        coverUrl: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80',
+        content: '🎯 โฟกัสของบทเรียน:\nเติบโตเป็นพลเมืองดิจิทัลที่ดีในยุค AI รู้จักใช้เทคโนโลยีอย่างสร้างสรรค์ ซื่อสัตย์ และมีน้ำใจต่อผู้อื่น\n\n📌 3 หลักปฏิบัติของพลเมืองดิจิทัล ป.6:\n1. ใช้ AI ช่วยเรียนอย่างซื่อสัตย์: ให้ AI ช่วยอธิบายเรื่องที่สงสัยหรือช่วยคิดไอเดีย แล้วนำมาเรียบเรียงด้วยความเข้าใจของตนเอง ไม่ก๊อปปี้ส่งครูทั้งดุ้น\n2. ไม่ใช้ AI ทำร้ายใคร: ไม่นำรูปเพื่อนหรือคุณครูไปตัดต่อล้อเลียน กลั่นแกล้ง (Cyberbullying) หรือสร้างข่าวปลอม\n3. เป็นฮีโร่เตือนภัย: เมื่อเห็นเพื่อนกำลังจะกดลิงก์สแกมเมอร์ หรือแชร์ข่าวปลอม ให้รีบเตือนสติด้วยความหวังดี',
+        views: 172,
+        createdAt: '2026-11-24'
+      }
+    ];
+
+    // คลังมินิเกมฝึกคิดมาตรฐานประจำแต่ละบทเรียน (5 บท 5 ภารกิจ)
+    const LESSON_GAMES = {
+      CH01: {
+        title: 'ภารกิจที่ 1: นักสืบแยกแยะ AI และความเสี่ยงรอบตัว',
+        instruction: 'ลองจำแนกสิ่งใกล้ตัวของนักเรียน ป.6 ต่อไปนี้ว่า ใช้ AI หรือเป็นโปรแกรมคำสั่งตายตัว และมีความเสี่ยงแฝงอยู่หรือไม่!',
+        questions: [
+          {
+            item: '📱 ระบบแนะนำคลิปวิดีโอ (เช่น YouTube / TikTok)',
+            detail: 'สังเกตว่าเราชอบดูคลิปอะไร แล้วส่งคลิปแนวเดียวกันมาให้ดูเรื่อยๆ',
+            options: [
+              { text: 'ใช้ AI และมีความเสี่ยงแฝง (อาจดูเพลินจนติดจอ หรือเห็นข้อมูลด้านเดียว)', correct: true, feedback: 'ถูกต้อง! ระบบแนะนำคลิปใช้ AI เรียนรู้ความชอบของเรา จึงต้องรู้จักแบ่งเวลาเล่นให้พอดี' },
+              { text: 'เป็นโปรแกรมคำสั่งตายตัว ไม่ใช้ AI และไม่มีความเสี่ยงใดๆ', correct: false, feedback: 'ยังไม่ใช่ครับ ระบบนี้เรียนรู้พฤติกรรมของเราได้ จึงเป็น AI และมีโอกาสทำให้เราติดหน้าจอได้ครับ' }
+            ]
+          },
+          {
+            item: '🧮 แอปเครื่องคิดเลขในมือถือ',
+            detail: 'เมื่อกด 125 × 8 จะได้คำตอบ 1,000 เสมอไม่ว่าใครจะเป็นคนกด',
+            options: [
+              { text: 'เป็นโปรแกรมคำสั่งตายตัว (ทำงานตามสูตรคณิตศาสตร์ ไม่ใช่ AI)', correct: true, feedback: 'เยี่ยมมาก! เครื่องคิดเลขทำงานตามเงื่อนไขและสูตรที่ตั้งไว้ตายตัว ไม่ได้เรียนรู้เอง' },
+              { text: 'ใช้ AI ขั้นสูงในการเดาตัวเลข', correct: false, feedback: 'เครื่องคิดเลขไม่ได้เดาคำตอบครับ แต่คำนวณตามสูตรตายตัว จึงไม่ใช่ AI ครับ' }
+            ]
+          },
+          {
+            item: '🐰 ฟิลเตอร์กล้องแต่งหน้าใส่หูแมว/เปลี่ยนใบหน้า',
+            detail: 'กล้องตรวจจับตำแหน่งดวงตา ปาก และใบหน้าขยับตามตัวเราแบบเรียลไทม์',
+            options: [
+              { text: 'ใช้ AI ตรวจจับใบหน้า (และควรระวังเรื่องความเป็นส่วนตัวของรูปภาพ)', correct: true, feedback: 'เก่งมาก! ฟิลเตอร์ใช้ AI จดจำโครงหน้า และเราควรระวังไม่เปิดเผยข้อมูลส่วนตัวผ่านรูปถ่ายด้วย' },
+              { text: 'เป็นสติกเกอร์ธรรมดาที่แปะอยู่กับที่บนหน้าจอ', correct: false, feedback: 'ไม่ใช่แค่สติกเกอร์ธรรมดาครับ เพราะมันขยับตามใบหน้าเราได้ด้วยเทคโนโลยี AI Vision ครับ' }
+            ]
+          },
+          {
+            item: '💬 แชตบอท AI ถาม-ตอบการบ้าน',
+            detail: 'พิมพ์ถามอะไรก็ตอบได้คล่องแคล่วเหมือนคุยกับคน',
+            options: [
+              { text: 'ใช้ AI (มีประโยชน์ช่วยอธิบาย แต่เสี่ยงหากตอบผิดหรือเราลอกโดยไม่คิด)', correct: true, feedback: 'สุดยอด! แชตบอทเป็น Generative AI ที่มีประโยชน์มาก แต่ต้องตรวจสอบความถูกต้องเสมอ' },
+              { text: 'มีคนแอบพิมพ์ตอบอยู่หลังหน้าจอตลอด 24 ชั่วโมง', correct: false, feedback: 'ไม่มีคนแอบพิมพ์ครับ แต่เป็นโมเดล AI ที่ฝึกจากข้อมูลจำนวนมหาศาลครับ' }
+            ]
+          }
+        ]
+      },
+      CH02: {
+        title: 'ภารกิจที่ 2: เครื่องสแกนจับผิด "ข่าวปั่น & AI แต่งเรื่อง"',
+        instruction: 'อ่านข้อความและคำตอบต่อไปนี้ แล้วฝึกตั้งคำถามว่า "จริงไหม? มีหลักฐานไหม? หรือกำลังปั่นให้รีบเชื่อ/รีบแชร์?"',
+        questions: [
+          {
+            item: '📢 ข้อความส่งต่อในแชต: "ด่วนที่สุด!! พรุ่งนี้โรงเรียนทั่วประเทศสั่งหยุดเรียน 1 เดือนเพราะพายุสุริยะ รีบแชร์ต่อให้ครบ 10 กลุ่ม!"',
+            detail: 'วิเคราะห์ข้อความนี้ด้วยหลัก 3 คำถามรู้เท่าทัน',
+            options: [
+              { text: 'กับดักข่าวปั่น! พยายามเร่งให้ตกใจและรีบแชร์โดยไม่มีประกาศจากกระทรวงศึกษาธิการ', correct: true, feedback: 'ถูกต้อง! คำว่า "ด่วนที่สุด" และ "รีบแชร์ต่อ" คือสัญญาณเตือนของข่าวปลอม ควรเช็กเว็บทางการก่อน' },
+              { text: 'รีบแชร์ลงกลุ่มห้องทันที เผื่อเพื่อนไม่รู้จะได้ไม่ต้องไปโรงเรียน', correct: false, feedback: 'อันตราย! การรีบแชร์โดยไม่ตรวจสอบหลักฐานจะทำให้เราช่วยกระจายข่าวปลอมให้เพื่อนแตกตื่นครับ' }
+            ]
+          },
+          {
+            item: '🤖 คำตอบจาก AI: "สมเด็จพระเจ้าตากสินมหาราช ทรงคิดค้นรถไฟฟ้าความเร็วสูงสายแรกของโลกในปี พ.ศ. 2315"',
+            detail: 'ทำไม AI ถึงพิมพ์คำตอบที่ผิดประวัติศาสตร์ออกมาได้อย่างมั่นใจขนาดนี้?',
+            options: [
+              { text: 'AI กำลัง "แต่งเรื่องเนียนๆ" (Hallucination) เพราะมันเดาคำตอบต่อกันโดยไม่รู้ความจริง', correct: true, feedback: 'แม่นยำมาก! AI ทำงานโดยคาดเดาคำที่น่าจะอยู่ต่อกัน จึงอาจแต่งเรื่องผิดๆ แบบมั่นใจได้ ต้องเช็กกับหนังสือเรียนเสมอ' },
+              { text: 'AI รู้ความลับประวัติศาสตร์ที่ไม่มีในหนังสือเรียน', correct: false, feedback: 'ไม่ใช่ความลับครับ แต่เป็นอาการ "AI แต่งเรื่อง" (Hallucination) ที่เด็ก ป.6 ต้องรู้ทันครับ' }
+            ]
+          },
+          {
+            item: '📰 โพสต์ออนไลน์: "กินน้ำมะนาวผสมโซดา 3 แก้ว รักษาโรคทุกชนิดหายขาดใน 1 วัน หมอยังตกใจ!"',
+            detail: 'ตรวจสอบความน่าเชื่อถือของโพสต์สุขภาพนี้',
+            options: [
+              { text: 'ไม่น่าเชื่อถือ! อวดอ้างเกินจริง ไม่มีหลักฐานทางการแพทย์รองรับ', correct: true, feedback: 'เยี่ยมมาก! ข้อความที่อ้างว่ารักษาได้ทุกโรคใน 1 วัน เป็นคำชวนเชื่อที่เกินจริงครับ' },
+              { text: 'น่าเชื่อถือ เพราะมีรูปภาพแก้วน้ำมะนาวประกอบชัดเจน', correct: false, feedback: 'รูปภาพประกอบใครก็หามาใส่ได้ครับ เราต้องดูหลักฐานและแหล่งอ้างอิงทางการแพทย์ครับ' }
+            ]
+          }
+        ]
+      },
+      CH03: {
+        title: 'ภารกิจที่ 3: รู้ทันกลลวงสแกมเมอร์ยุคเก่า & ยุค AI',
+        instruction: 'คุณกำลังเจอกับดักจำลองของมิจฉาชีพออนไลน์! เลือกวิธีรับมือที่ปลอดภัยที่สุดเพื่อไม่ให้หลงกล',
+        questions: [
+          {
+            item: '🎁 แชตเด้งขึ้นมาในเกม: "ยินดีด้วย! คุณได้รับสกินระดับตำนานฟรี 999 เพชร คลิกกรอกรหัสผ่านเกมที่ลิงก์นี้ภายใน 5 นาที!"',
+            detail: 'นี่คือกลโกงล่อใจให้รีบกดลิงก์',
+            options: [
+              { text: 'ไม่กดลิงก์เด็ดขาด และกดบล็อก/รายงานบัญชีนี้ทันที', correct: true, feedback: 'ยอดเยี่ยม! ของฟรีไม่มีในโลก และไม่มีเกมไหนให้กรอกรหัสผ่านผ่านลิงก์แปลกๆ ครับ' },
+              { text: 'รีบกดลิงก์กรอกรหัสผ่านทันที เพราะกลัวหมดเวลา 5 นาที', correct: false, feedback: 'หลงกลสแกมเมอร์แล้ว! การตั้งเวลาจำกัด 5 นาทีเป็นกลลวงให้เราลนลานจนเสียรหัสผ่านครับ' }
+            ]
+          },
+          {
+            item: '📞 มีวิดีโอคอลหน้าเหมือน "คุณแม่" โทรมาบอกว่า: "ลูก แม่ลืมกระเป๋าตังค์ รีบขอรหัส OTP ในมือถือส่งให้แม่ด่วนเลย!"',
+            detail: 'สังเกตว่าปากขยับแปลกๆ และน้ำเสียงดูแข็งๆ ผิดปกติ',
+            options: [
+              { text: 'ตั้งสติ! อาจเป็น AI Deepfake ปลอมหน้าและเสียง วางสายแล้วโทรกลับเบอร์จริงของคุณแม่', correct: true, feedback: 'เก่งสุดๆ! สแกมเมอร์ยุคใหม่ใช้ AI ปลอมหน้าและเสียงได้ การวางสายแล้วโทรกลับเบอร์จริงคือวิธีป้องกันที่ดีที่สุด' },
+              { text: 'รีบบอกรหัส OTP ทันที เพราะเห็นหน้าเป็นคุณแม่ชัดเจน', correct: false, feedback: 'อันตรายมาก! ปัจจุบัน AI สามารถปลอมใบหน้าและเสียงวิดีโอคอลได้เหมือนจริงมาก ห้ามบอก OTP เด็ดขาดครับ' }
+            ]
+          },
+          {
+            item: '💬 คนแปลกหน้าทักแชตมาขอเป็นเพื่อน: "น้องน่ารักจัง พี่เป็นแมวมองดารา ขอรูปถ่ายชุดนักเรียนและที่อยู่บ้านหน่อย จะส่งของขวัญไปให้"',
+            detail: 'รับมืออย่างไรเมื่อคนแปลกหน้าเข้าหาด้วยคำชมและของขวัญ',
+            options: [
+              { text: 'ปฏิเสธ ไม่ส่งรูปและไม่บอกที่อยู่ พร้อมแคปหน้าจอไปบอกผู้ปกครองหรือคุณครู', correct: true, feedback: 'ถูกต้องที่สุด! คนแปลกหน้าออนไลน์ที่ขอรูปและที่อยู่เป็นภัยคุกคามที่ต้องรีบแจ้งผู้ใหญ่ทันที' },
+              { text: 'ส่งรูปและที่อยู่ให้ เพราะอยากเป็นดาราและอยากได้ของขวัญ', correct: false, feedback: 'ห้ามทำเด็ดขาด! การเปิดเผยที่อยู่และรูปถ่ายให้คนแปลกหน้าอาจเกิดอันตรายต่อความปลอดภัยในชีวิตจริงครับ' }
+            ]
+          }
+        ]
+      },
+      CH04: {
+        title: 'ภารกิจที่ 4: ตู้เซฟความลับ & สเต็ปตั้งการ์ด 4 ขั้น',
+        instruction: 'ช่วยกันคัดแยกข้อมูลว่า "อะไรบอก/พิมพ์ได้" กับ "อะไรต้องเก็บเป็นความลับ" และเลือกทางรอดเมื่อเจอเหตุการณ์น่าสงสัย',
+        questions: [
+          {
+            item: '🔐 ข้อมูลใดต่อไปนี้ "ต้องเก็บเป็นความลับสุดยอด" ห้ามพิมพ์ลงในเว็บแปลกๆ หรือบอกคนอื่น?',
+            detail: 'เลือกชุดข้อมูลที่เป็นความลับส่วนตัว (Private Information)',
+            options: [
+              { text: 'รหัสผ่านอีเมล, รหัส OTP, เลขบัตรประชาชน และที่อยู่บ้าน', correct: true, feedback: 'ถูกต้อง 100%! ข้อมูลเหล่านี้คือความลับสำคัญ หากหลุดไปมิจฉาชีพจะสวมรอยหรือขโมยบัญชีได้ทันที' },
+              { text: 'สีที่ชอบ, เมนูอาหารโปรด และชื่อสัตว์เลี้ยงในเกม', correct: false, feedback: 'เรื่องความชอบทั่วไปสามารถเล่าได้ แต่รหัสผ่าน OTP เลขบัตร และที่อยู่บ้านต้องเก็บเป็นความลับครับ' }
+            ]
+          },
+          {
+            item: '🌐 คุณเข้าเว็บ AI แต่งรูปฟรีเว็บหนึ่ง แล้วหน้าเว็บเด้งขึ้นมาให้กรอก "ชื่อ-นามสกุลจริง, วันเกิด และรหัสผ่าน Google" เพื่อรับรูป',
+            detail: 'ควรทำอย่างไรกับเว็บไซต์นี้?',
+            options: [
+              { text: 'หยุดคิดและปิดเว็บนั้นทันที! เว็บแต่งรูปไม่จำเป็นต้องใช้รหัสผ่าน Google ของเรา', correct: true, feedback: 'ฉลาดมาก! นี่คือเว็บหลอกขโมยบัญชี (Phishing) การปิดเว็บทันทีช่วยปกป้องบัญชีของเราได้' },
+              { text: 'กรอกรหัสผ่าน Google ลงไป เพราะอยากได้รูปสวยๆ', correct: false, feedback: 'อันตราย! หากกรอกรหัสผ่านลงไป แฮกเกอร์จะยึดบัญชี Google และข้อมูลทั้งหมดของเราทันทีครับ' }
+            ]
+          },
+          {
+            item: '🛡️ เรียงลำดับ "สเต็ปตั้งการ์ดรับมือสแกมเมอร์" เมื่อเผลอกดลิงก์แปลกๆ หรือมีคนทักมาขู่',
+            detail: 'ข้อใดคือวิธีปฏิบัติที่ถูกต้องเมื่อเกิดเหตุไม่คาดคิดออนไลน์?',
+            options: [
+              { text: 'ตั้งสติ ไม่โอน/ไม่ส่งข้อมูลเพิ่ม และรีบทักบอกคุณครูหรือผู้ปกครองทันที', correct: true, feedback: 'ยอดเยี่ยมมาก! ผู้ปกครองและคุณครูพร้อมช่วยเหลือเสมอ อย่าเก็บความกลัวไว้คนเดียวครับ' },
+              { text: 'แอบเก็บเงียบไว้คนเดียวเพราะกลัวโดนดุ และทำตามที่คนร้ายสั่ง', correct: false, feedback: 'อย่าเก็บไว้คนเดียวครับ ยิ่งทำตามคนร้ายยิ่งเสียหาย การบอกผู้ใหญ่ทันทีคือทางรอดที่ดีที่สุดครับ' }
+            ]
+          }
+        ]
+      },
+      CH05: {
+        title: 'ภารกิจที่ 5: บททดสอบพลเมืองดิจิทัล ป.6 ยุค AI',
+        instruction: 'ตัดสินใจในสถานการณ์จริงของนักเรียนชั้น ป.6 ว่าจะทำอย่างไรให้ฉลาดใช้ ซื่อสัตย์ และมีน้ำใจต่อเพื่อน!',
+        questions: [
+          {
+            item: '📚 สถานการณ์ที่ 1: พรุ่งนี้ต้องส่งเรียงความวิชาภาษาไทย แต่คุณเพิ่งนึกได้ตอน 2 ทุ่ม เพื่อนบอกว่า "ให้ AI เขียนให้ทั้งหมดแล้วก๊อปส่งเลย ครูไม่รู้หรอก"',
+            detail: 'ในฐานะพลเมืองดิจิทัลที่ซื่อสัตย์ คุณจะเลือกทำอย่างไร?',
+            options: [
+              { text: 'ให้ AI ช่วยแนะนำโครงเรื่องและคำศัพท์ แล้วลงมือเขียนเรียบเรียงด้วยความคิดของตัวเอง', correct: true, feedback: 'ปรบมือให้เลย! นี่คือการใช้ AI เป็น "ผู้ช่วยเรียนรู้" ทำให้เราเก่งขึ้นจริงและซื่อสัตย์ต่อตนเอง' },
+              { text: 'สั่ง AI เขียนทั้งหมดแล้วก๊อปปี้ส่งโดยไม่อ่านเลยสักบรรทัด', correct: false, feedback: 'การก๊อปส่งทั้งหมดถือเป็นการไม่ซื่อสัตย์ทางการเรียน และทำให้เราไม่ได้ฝึกทักษะการเขียนครับ' }
+            ]
+          },
+          {
+            item: '📸 สถานการณ์ที่ 2: เพื่อนในกลุ่มแชตชวนเอารูปของ "ต้นกล้า" เพื่อนร่วมห้อง ไปใช้ AI ตัดต่อเป็นตัวตลกแล้วส่งล้อเลียนกันขำๆ',
+            detail: 'คุณจะตัดสินใจอย่างไรในสถานการณ์นี้?',
+            options: [
+              { text: 'ไม่ร่วมทำด้วย และเตือนเพื่อนว่าไม่ควรเอารูปคนอื่นมาตัดต่อล้อเลียน เพราะจะทำร้ายจิตใจเพื่อน', correct: true, feedback: 'หัวใจหล่อมาก! การไม่ใช้ AI กลั่นแกล้งผู้อื่น (Cyberbullying) คือคุณสมบัติสำคัญของพลเมืองดิจิทัลที่ดี' },
+              { text: 'ช่วยเพื่อนตัดต่อเพิ่มอีกหลายๆ รูป จะได้ดูตลกมากขึ้น', correct: false, feedback: 'ความขำของคนกลุ่มหนึ่ง อาจสร้างบาดแผลให้เพื่อนที่ถูกล้อเลียน และอาจผิดกฎหมายละเมิดสิทธิผู้อื่นด้วยครับ' }
+            ]
+          },
+          {
+            item: '🚨 สถานการณ์ที่ 3: คุณเห็นเพื่อนสนิทกำลังจะกดลิงก์ "แจกไอเทมฟรี" ที่คนแปลกหน้าส่งมาในกลุ่มแชตห้อง',
+            detail: 'คุณจะทำอย่างไรเพื่อช่วยเพื่อน?',
+            options: [
+              { text: 'รีบทักเตือนเพื่อนทันทีว่านั่นคือลิงก์สแกมเมอร์ อย่ากดเด็ดขาด และแจ้งเตือนเพื่อนคนอื่นในกลุ่มด้วย', correct: true, feedback: 'สุดยอดฮีโร่ดิจิทัล! การช่วยเตือนภัยคนรอบข้างทำให้สังคมออนไลน์ของเราปลอดภัยขึ้นมากครับ' },
+              { text: 'นิ่งเฉย รอดูว่าเพื่อนกดแล้วจะโดนแฮกจริงไหม', correct: false, feedback: 'พลเมืองดิจิทัลที่ดีต้องมีน้ำใจและช่วยเตือนภัยเพื่อนไม่ให้ตกเป็นเหยื่อมิจฉาชีพครับ' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 1. CRYPTOGRAPHIC SECURITY (CLIENT-SIDE SHA-256 + SALTING)
+    // -----------------------------------------------------------------------
+    async function hashPasswordClient(password, email) {
+      const normalizedSalt = email.trim().toLowerCase();
+      const encoder = new TextEncoder();
+      const data = encoder.encode(`LEARNEX_CLIENT_SALT::${normalizedSalt}::${password}`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateRandomSalt(length = 16) {
+      const array = new Uint8Array(length);
+      crypto.getRandomValues(array);
+      return Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashWithLocalSalt(clientHash, salt) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(`${salt}$${clientHash}$LEARNEX_LOCAL_PEPPER_2026`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. DATA SYNC ENGINE & DEMO MODE
+    // -----------------------------------------------------------------------
+    async function initApp() {
+      // แสดงแถบและปุ่มโหมดทดสอบหากเปิดใช้งาน ENABLE_DEMO_MODE
+      if (ENABLE_DEMO_MODE) {
+        document.getElementById('demo-mode-bar').classList.remove('hidden');
+        document.getElementById('modal-demo-section').classList.remove('hidden');
+      }
+
+      if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+        await syncFromBackend(false);
+      } else {
+        loadFromLocalFallback();
+      }
+
+      updateAuthUI();
+      renderCourses();
+      lucide.createIcons();
+    }
+
+    /**
+     * เข้าสู่โหมดทดสอบการใช้งาน (Admin หรือ นักเรียน) ได้ทันทีในคลิกเดียว
+     */
+    function enterDemoMode(role) {
+      if (!ENABLE_DEMO_MODE) return;
+
+      const demoUser = role === 'admin'
+        ? { id: 'DEMO_ADMIN', name: 'คุณครูแอดมิน (โหมดทดสอบ)', email: 'admin@learnex.th', role: 'admin' }
+        : { id: 'DEMO_STUDENT', name: 'น้องนักเรียน ป.6 (โหมดทดสอบ)', email: 'student@learnex.th', role: 'student' };
+
+      // เพิ่มบัญชีทดสอบในรายการ state.users ชั่วคราวเพื่อให้หน้ารายงานและหน้าแอดมินมีข้อมูลแสดง
+      if (!state.users.some(u => u.id === demoUser.id)) {
+        state.users.push({ ...demoUser });
+      }
+
+      state.currentUser = demoUser;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(demoUser));
+
+      updateAuthUI();
+      closeAuthModal();
+      renderCourses();
+
+      if (role === 'admin') {
+        showToast('เข้าสู่โหมดทดสอบ Admin แล้ว — สามารถเปิดเมนู "จัดการเนื้อหา" และ "หน้ารายงาน" ได้ทันที', 'success');
+      } else {
+        if (!document.getElementById('view-admin').classList.contains('hidden') || !document.getElementById('view-reports').classList.contains('hidden')) {
+          navigate('home');
+        }
+        showToast('เข้าสู่โหมดทดสอบนักเรียน ป.6 แล้ว — ทดลองเรียนและเล่นมินิเกมได้เลย!', 'info');
+      }
+    }
+
+    function loadFromLocalFallback() {
+      let courses = JSON.parse(localStorage.getItem(STORAGE_KEYS.COURSES) || 'null');
+      if (!courses) {
+        courses = INITIAL_COURSES;
+        localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(courses));
+      }
+      state.courses = courses;
+      state.users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]').map(u => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role
+      }));
+      state.progress = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '[]');
+    }
+
+    async function syncFromBackend(showToastMsg = true) {
+      if (!WEB_APP_URL || WEB_APP_URL.trim() === "") {
+        loadFromLocalFallback();
+        renderCourses();
+        if (showToastMsg) showToast('อัปเดตคลังบทเรียนเรียบร้อยแล้ว', 'info');
+        return;
+      }
+
+      const icon = document.getElementById('sync-icon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getAll`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.courses = data.courses.length ? data.courses : INITIAL_COURSES;
+          state.users = data.users || [];
+          state.progress = data.progress || [];
+          renderCourses();
+          if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminPanels();
+          if (!document.getElementById('view-reports').classList.contains('hidden')) renderReports();
+          if (showToastMsg) showToast('อัปเดตเนื้อหาล่าสุดเรียบร้อยแล้ว', 'success');
+        } else {
+          throw new Error(data.message || 'Sync error');
+        }
+      } catch (err) {
+        console.error(err);
+        loadFromLocalFallback();
+        renderCourses();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function postToBackend(payload) {
+      if (!WEB_APP_URL || WEB_APP_URL.trim() === "") return null;
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. AUTHENTICATION (LOGIN / REGISTER / LOGOUT)
+    // -----------------------------------------------------------------------
+    function openAuthModal(tab = 'login') {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').classList.add('flex');
+      switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('flex');
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-white text-lxBlue-700 shadow-sm transition';
+        tabReg.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-600 transition';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-white text-lxPurple-700 shadow-sm transition';
+        tabLogin.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-600 transition';
+      }
+    }
+
+    function checkPasswordStrength(pwd) {
+      const bar = document.getElementById('pwd-strength-bar');
+      const text = document.getElementById('pwd-strength-text');
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+      const levels = [
+        { w: '20%', color: 'bg-rose-500', label: 'ความปลอดภัย: อ่อนมาก (ควรเพิ่มความยาว)' },
+        { w: '45%', color: 'bg-lxYellow-500', label: 'ความปลอดภัย: ปานกลาง' },
+        { w: '75%', color: 'bg-lxBlue-500', label: 'ความปลอดภัย: ดี' },
+        { w: '100%', color: 'bg-lxPurple-600', label: 'ความปลอดภัย: สูงมาก (แนะนำ)' }
+      ];
+      const lvl = levels[Math.max(0, score - 1)];
+      bar.style.width = pwd.length === 0 ? '0%' : lvl.w;
+      bar.className = `h-full transition-all duration-300 ${lvl.color}`;
+      text.textContent = pwd.length === 0 ? 'ความปลอดภัย: กรุณากรอกรหัสผ่าน' : lvl.label;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      const btn = document.getElementById('reg-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = 'กำลังสร้างบัญชีผู้เรียน...';
+
+      try {
+        const clientHash = await hashPasswordClient(password, email);
+
+        if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+          const res = await postToBackend({ action: 'register', name, email, clientHash });
+          if (res.status !== 'success') throw new Error(res.message);
+          state.currentUser = res.user;
+          await syncFromBackend(false);
+        } else {
+          const localUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+          if (localUsers.some(u => u.email === email)) {
+            throw new Error('อีเมลนี้มีบัญชีในระบบแล้ว');
+          }
+          const salt = generateRandomSalt();
+          const finalHash = await hashWithLocalSalt(clientHash, salt);
+          const role = localUsers.length === 0 ? 'admin' : 'student';
+          const newUser = {
+            id: 'U' + Date.now(),
+            name,
+            email,
+            passwordHash: `${salt}$${finalHash}`,
+            role,
+            createdAt: new Date().toISOString()
+          };
+          localUsers.push(newUser);
+          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(localUsers));
+          state.currentUser = { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role };
+          loadFromLocalFallback();
+        }
+
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`ยินดีต้อนรับสู่ LEARNEX คุณ ${state.currentUser.name}!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i> สร้างบัญชีผู้เรียน';
+        lucide.createIcons();
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = 'กำลังเข้าสู่ระบบ...';
+
+      try {
+        const clientHash = await hashPasswordClient(password, email);
+
+        if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+          const res = await postToBackend({ action: 'login', email, clientHash });
+          if (res.status !== 'success') throw new Error(res.message);
+          state.currentUser = res.user;
+        } else {
+          const localUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+          const found = localUsers.find(u => u.email === email);
+          if (!found) throw new Error('ไม่พบบัญชีอีเมลนี้ในระบบ');
+          const [salt, storedHash] = found.passwordHash.split('$');
+          const computedHash = await hashWithLocalSalt(clientHash, salt);
+          if (computedHash !== storedHash) throw new Error('รหัสผ่านไม่ถูกต้อง');
+
+          state.currentUser = { id: found.id, name: found.name, email: found.email, role: found.role };
+        }
+
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`เข้าสู่ระบบสำเร็จ สวัสดีคุณ ${state.currentUser.name}`, 'success');
+        renderCourses();
+      } catch (err) {
+        showToast(err.message || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ';
+        lucide.createIcons();
+      }
+    }
+
+    function logout() {
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      updateAuthUI();
+      navigate('home');
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    }
+
+    function updateAuthUI() {
+      const authBtns = document.getElementById('auth-buttons');
+      const profileMenu = document.getElementById('user-profile-menu');
+      const navReports = document.getElementById('nav-reports');
+      const navAdmin = document.getElementById('nav-admin');
+      const mobReports = document.getElementById('mobile-nav-reports');
+      const mobAdmin = document.getElementById('mobile-nav-admin');
+      const demoBtnAdmin = document.getElementById('demo-btn-admin');
+      const demoBtnStudent = document.getElementById('demo-btn-student');
+
+      if (state.currentUser) {
+        authBtns.classList.add('hidden');
+        profileMenu.classList.remove('hidden');
+        profileMenu.classList.add('flex');
+        document.getElementById('user-display-name').textContent = state.currentUser.name;
+        document.getElementById('user-display-role').textContent = state.currentUser.role === 'admin' ? 'ผู้ดูแลเนื้อหา (Admin)' : 'ผู้เรียน (Student)';
+        document.getElementById('user-avatar').textContent = state.currentUser.name.charAt(0).toUpperCase();
+
+        if (state.currentUser.role === 'admin') {
+          navReports.classList.remove('hidden');
+          navAdmin.classList.remove('hidden');
+          mobReports.classList.remove('hidden');
+          mobAdmin.classList.remove('hidden');
+        } else {
+          navReports.classList.add('hidden');
+          navAdmin.classList.add('hidden');
+          mobReports.classList.add('hidden');
+          mobAdmin.classList.add('hidden');
+        }
+
+        // ไฮไลต์ปุ่มโหมดทดสอบที่กำลังใช้งานอยู่
+        if (demoBtnAdmin && demoBtnStudent) {
+          demoBtnAdmin.classList.toggle('ring-2', state.currentUser.id === 'DEMO_ADMIN');
+          demoBtnAdmin.classList.toggle('ring-lxYellow-400', state.currentUser.id === 'DEMO_ADMIN');
+          demoBtnStudent.classList.toggle('ring-2', state.currentUser.id === 'DEMO_STUDENT');
+          demoBtnStudent.classList.toggle('ring-lxYellow-400', state.currentUser.id === 'DEMO_STUDENT');
+        }
+      } else {
+        authBtns.classList.remove('hidden');
+        profileMenu.classList.add('hidden');
+        profileMenu.classList.remove('flex');
+        navReports.classList.add('hidden');
+        navAdmin.classList.add('hidden');
+        mobReports.classList.add('hidden');
+        mobAdmin.classList.add('hidden');
+
+        if (demoBtnAdmin && demoBtnStudent) {
+          demoBtnAdmin.classList.remove('ring-2', 'ring-lxYellow-400');
+          demoBtnStudent.classList.remove('ring-2', 'ring-lxYellow-400');
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. NAVIGATION & VIEWS
+    // -----------------------------------------------------------------------
+    function navigate(viewName) {
+      if ((viewName === 'admin' || viewName === 'reports') && (!state.currentUser || state.currentUser.role !== 'admin')) {
+        showToast('สงวนสิทธิ์เฉพาะผู้ดูแลระบบ กรุณาเข้าสู่ระบบ', 'error');
+        openAuthModal('login');
+        return;
+      }
+
+      if (viewName === 'my-learning' && !state.currentUser) {
+        showToast('กรุณาเข้าสู่ระบบเพื่อดูประวัติการเรียนของคุณ', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      ['home', 'lesson', 'my-learning', 'reports', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-lxBlue-50', 'text-lxBlue-700', 'font-semibold');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-lxBlue-50', 'text-lxBlue-700', 'font-semibold');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (viewName === 'my-learning') renderMyLearning();
+      if (viewName === 'reports') renderReports();
+      if (viewName === 'admin') renderAdminPanels();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. COURSES PORTAL, AI FEATURES & LESSON VIEWER
+    // -----------------------------------------------------------------------
+    function setCategory(cat) {
+      state.selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 text-white whitespace-nowrap transition';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-lxBlue-50 hover:text-lxBlue-700 whitespace-nowrap transition';
+        }
+      });
+      renderCourses();
+    }
+
+    function isCourseCompletedByUser(courseId) {
+      if (!state.currentUser) return false;
+      return state.progress.some(p => p.userId === state.currentUser.id && p.courseId === courseId && String(p.completed) === 'true');
+    }
+
+    /**
+     * ดึงข้อมูลมินิเกมของบทเรียน:
+     * 1) ใช้ข้อมูลที่แอดมินสร้างเองใน course.gameData ก่อน
+     * 2) หากไม่มี ใช้เกมมาตรฐานจากรหัสบทเรียน (CH01-CH05)
+     * 3) หากเพิ่มบทเรียนใหม่ใน Sheet จับคู่จากชื่อบทหรือหมวดหมู่อัตโนมัติ
+     */
+    function getCourseGameData(course) {
+      if (!course) return null;
+      if (course.gameData) {
+        try {
+          const parsed = typeof course.gameData === 'string' ? JSON.parse(course.gameData) : course.gameData;
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('Invalid custom gameData JSON:', err);
+        }
+      }
+      if (LESSON_GAMES[course.id]) return LESSON_GAMES[course.id];
+
+      const title = String(course.title || '');
+      const cat = String(course.category || '');
+      if (title.includes('บทที่ 1') || cat === 'AI & โลกออนไลน์') return LESSON_GAMES.CH01;
+      if (title.includes('บทที่ 2') || cat === 'รู้เท่าทันข้อมูล') return LESSON_GAMES.CH02;
+      if (title.includes('บทที่ 3')) return LESSON_GAMES.CH03;
+      if (title.includes('บทที่ 4') || cat === 'ปลอดภัยจากสแกมเมอร์') return LESSON_GAMES.CH04;
+      if (title.includes('บทที่ 5') || cat === 'พลเมืองดิจิทัล') return LESSON_GAMES.CH05;
+      return LESSON_GAMES.CH01;
+    }
+
+    function renderCourses() {
+      const keyword = (document.getElementById('search-input')?.value || '').toLowerCase();
+      const filtered = state.courses.filter(c => {
+        const matchCat = state.selectedCategory === 'ALL' || c.category === state.selectedCategory;
+        const matchText = String(c.title).toLowerCase().includes(keyword) || String(c.instructor).toLowerCase().includes(keyword) || String(c.category).toLowerCase().includes(keyword);
+        return matchCat && matchText;
+      });
+
+      document.getElementById('course-count').textContent = filtered.length;
+      const grid = document.getElementById('courses-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200">
+            <p class="text-slate-500 text-sm">ไม่พบบทเรียนที่ตรงกับเงื่อนไขการค้นหา</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(course => {
+        const completed = isCourseCompletedByUser(course.id);
+        const gameData = getCourseGameData(course);
+        const fallbackImg = `https://placehold.co/800x450/2563eb/facc15?text=${encodeURIComponent(course.category)}`;
+        const cover = course.coverUrl || fallbackImg;
+
+        return `
+          <article onclick="openLesson('${course.id}')" class="group bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-lxPurple-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+            <div class="relative aspect-video bg-slate-100 overflow-hidden">
+              <img src="${cover}" onerror="this.src='${fallbackImg}'" alt="${course.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-lxBlue-900 shadow-sm backdrop-blur-sm">${course.category}</span>
+                ${gameData ? `
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lxPurple-700/90 text-lxYellow-300 shadow-sm backdrop-blur-sm flex items-center gap-1">
+                    <i data-lucide="gamepad-2" class="w-3 h-3"></i> มีมินิเกม
+                  </span>` : ''}
+              </div>
+              ${completed ? `
+                <div class="absolute top-3 right-3 bg-lxYellow-400 text-slate-950 px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-md">
+                  <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> เรียนจบแล้ว
+                </div>` : ''}
+              ${course.videoUrl ? `
+                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-lxPurple-700/90 text-lxYellow-300 flex items-center justify-center backdrop-blur-sm shadow">
+                  <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                </div>` : ''}
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-lxBlue-600 transition line-clamp-2">${course.title}</h3>
+                <p class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-lxPurple-500"></i> ${course.instructor}
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-lxBlue-500"></i> ${course.duration || '15 นาที'}</span>
+                <span class="flex items-center gap-1 font-medium text-slate-600"><i data-lucide="eye" class="w-3.5 h-3.5 text-lxPurple-500"></i> ${course.views || 0} ครั้ง</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openSmartPick() {
+      if (!state.courses.length) return;
+      const uncompleted = state.courses.filter(c => !isCourseCompletedByUser(c.id));
+      const pool = uncompleted.length ? uncompleted : state.courses;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      showToast(`AI แนะนำบทเรียน: "${picked.title}"`, 'info');
+      openLesson(picked.id);
+    }
+
+    function generateAiSummary() {
+      const course = state.courses.find(c => c.id === state.activeCourseId);
+      if (!course) return;
+      const panel = document.getElementById('ai-summary-panel');
+      const box = document.getElementById('ai-summary-content');
+      panel.classList.remove('hidden');
+
+      const lines = String(course.content || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const highlights = lines.slice(0, 3).map(l => `• ${l}`).join('<br>');
+
+      box.innerHTML = `
+        <p class="font-semibold text-lxYellow-300">หัวข้อ: ${course.title} (${course.category})</p>
+        <div class="bg-white/10 p-3.5 rounded-2xl border border-white/10 space-y-1.5">
+          <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">ประเด็นสำคัญที่ควรจดจำ:</div>
+          <div>${highlights || '• ศึกษาทำความเข้าใจโครงสร้างและแนวคิดหลักของบทเรียนนี้'}</div>
+        </div>
+        <p class="text-xs text-blue-200">💡 คำแนะนำจาก AI: ดูคลิปให้จบแล้วลงมือเล่น "ภารกิจฝึกคิดหลังดูคลิป" ด้านล่างเพื่อทดสอบความเข้าใจนะ!</p>
+      `;
+      lucide.createIcons();
+    }
+
+    function scrollToMiniGame() {
+      const el = document.getElementById('lesson-game-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    async function openLesson(courseId) {
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course) return;
+      state.activeCourseId = courseId;
+
+      document.getElementById('ai-summary-panel').classList.add('hidden');
+
+      course.views = (Number(course.views) || 0) + 1;
+      if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+        postToBackend({ action: 'saveCourse', course }).catch(() => {});
+      } else {
+        localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(state.courses));
+      }
+
+      document.getElementById('lesson-category').textContent = course.category;
+      document.getElementById('lesson-duration').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> ${course.duration || '15 นาที'}`;
+      document.getElementById('lesson-title').textContent = course.title;
+      document.getElementById('lesson-instructor').textContent = `วิทยากร / ผู้สอน: ${course.instructor}`;
+      document.getElementById('lesson-content').textContent = course.content;
+
+      const mediaBox = document.getElementById('lesson-media-container');
+      const ytId = extractYouTubeId(course.videoUrl);
+      if (ytId) {
+        mediaBox.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${course.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        const fallbackImg = `https://placehold.co/1200x500/1e3a8a/facc15?text=${encodeURIComponent(course.title)}`;
+        mediaBox.innerHTML = `<img src="${course.coverUrl || fallbackImg}" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover opacity-90" />`;
+      }
+
+      updateCompleteButtonUI();
+      initLessonGame(course);
+      navigate('lesson');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5.1 INTERACTIVE THINKING MINI-GAME ENGINE (เล่นหลังดูวิดีโอจบ)
+    // -----------------------------------------------------------------------
+    function initLessonGame(courseOrId) {
+      const course = typeof courseOrId === 'string'
+        ? state.courses.find(c => c.id === courseOrId)
+        : courseOrId;
+
+      const gameSection = document.getElementById('lesson-game-section');
+      const shortcutBtn = document.getElementById('scroll-to-game-btn');
+      const gameData = getCourseGameData(course);
+
+      if (!gameData || !gameData.questions || gameData.questions.length === 0) {
+        gameSection.classList.add('hidden');
+        if (shortcutBtn) shortcutBtn.classList.add('hidden');
+        state.activeGameData = null;
+        return;
+      }
+
+      state.activeGameData = gameData;
+      gameSection.classList.remove('hidden');
+      if (shortcutBtn) shortcutBtn.classList.remove('hidden');
+      state.gameState = { step: 0, score: 0, answered: false };
+
+      document.getElementById('game-title').textContent = gameData.title || 'ภารกิจฝึกคิดหลังดูคลิป';
+      document.getElementById('game-instruction').textContent = gameData.instruction || 'เลือกคำตอบที่ถูกต้องที่สุดในแต่ละสถานการณ์';
+      renderGameStep();
+    }
+
+    function renderGameStep() {
+      const gameData = state.activeGameData;
+      if (!gameData) return;
+
+      const total = gameData.questions.length;
+      const { step, score } = state.gameState;
+      document.getElementById('game-score-badge').textContent = `คะแนนภารกิจ: ${score} / ${total}`;
+
+      const board = document.getElementById('game-board');
+
+      if (step >= total) {
+        const isPerfect = score === total;
+        board.innerHTML = `
+          <div class="text-center py-4 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-lxYellow-400 text-slate-950 flex items-center justify-center shadow-lg">
+              <i data-lucide="trophy" class="w-9 h-9"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-xl font-extrabold text-lxYellow-300">
+                ${isPerfect ? 'ยอดเยี่ยม! ผ่านภารกิจเต็ม 100%' : 'สำเร็จภารกิจฝึกคิดเรียบร้อยแล้ว!'}
+              </h4>
+              <p class="text-sm text-blue-100">คุณทำได้ <span class="font-bold text-white">${score} จาก ${total} คะแนน</span></p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="initLessonGame('${state.activeCourseId}')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> เล่นทบทวนอีกครั้ง
+              </button>
+              <button onclick="toggleCompleteLesson()" class="px-5 py-2.5 rounded-xl bg-lxYellow-400 hover:bg-lxYellow-300 text-slate-950 text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> บันทึกว่าเรียนจบบทนี้
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const q = gameData.questions[step];
+      board.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs text-lxYellow-300 font-semibold">
+            <span>สถานการณ์ที่ ${step + 1} จาก ${total}</span>
+            <span>เลือกคำตอบที่ถูกต้องที่สุด</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950/40 border border-white/10 space-y-1.5">
+            <div class="text-base sm:text-lg font-bold text-white">${q.item}</div>
+            ${q.detail ? `<p class="text-xs sm:text-sm text-blue-200">${q.detail}</p>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 gap-3" id="game-options-list">
+            ${q.options.map((opt, idx) => `
+              <button onclick="selectGameOption(${idx})" class="game-opt-btn text-left p-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-medium text-white transition flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-lxBlue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx === 0 ? 'ก' : 'ข'}</span>
+                <span>${opt.text}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="game-feedback-box" class="hidden p-4 rounded-2xl text-sm leading-relaxed"></div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function selectGameOption(optIdx) {
+      if (state.gameState.answered || !state.activeGameData) return;
+      state.gameState.answered = true;
+
+      const gameData = state.activeGameData;
+      const q = gameData.questions[state.gameState.step];
+      const chosen = q.options[optIdx];
+
+      if (chosen.correct) {
+        state.gameState.score++;
+      }
+
+      document.getElementById('game-score-badge').textContent = `คะแนนภารกิจ: ${state.gameState.score} / ${gameData.questions.length}`;
+
+      const buttons = document.querySelectorAll('.game-opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.options[idx].correct) {
+          btn.className = 'game-opt-btn text-left p-4 rounded-2xl bg-emerald-500/30 border-2 border-emerald-400 text-sm font-semibold text-white flex items-start gap-3';
+        } else if (idx === optIdx) {
+          btn.className = 'game-opt-btn text-left p-4 rounded-2xl bg-rose-500/30 border-2 border-rose-400 text-sm font-medium text-rose-100 flex items-start gap-3';
+        } else {
+          btn.className = 'game-opt-btn text-left p-4 rounded-2xl bg-white/5 border border-white/10 text-sm text-white/50 flex items-start gap-3';
+        }
+      });
+
+      const fbBox = document.getElementById('game-feedback-box');
+      fbBox.classList.remove('hidden');
+      fbBox.className = `p-4 rounded-2xl text-sm leading-relaxed space-y-3 ${
+        chosen.correct
+          ? 'bg-emerald-950/70 border border-emerald-400/50 text-emerald-100'
+          : 'bg-amber-950/70 border border-lxYellow-400/50 text-amber-100'
+      }`;
+      fbBox.innerHTML = `
+        <div class="font-bold ${chosen.correct ? 'text-emerald-300' : 'text-lxYellow-300'}">
+          ${chosen.correct ? '✅ ถูกต้อง! เก่งมาก' : '💡 มาลองคิดทบทวนกันอีกนิดนะ'}
+        </div>
+        <p>${chosen.feedback || (chosen.correct ? 'คำตอบนี้ถูกต้องและปลอดภัยที่สุดครับ' : 'ลองดูคำตอบที่ถูกต้องด้านบนเป็นแนวทางนะ')}</p>
+        <div class="pt-1 flex justify-end">
+          <button onclick="nextGameStep()" class="px-5 py-2 rounded-xl bg-lxYellow-400 hover:bg-lxYellow-300 text-slate-950 text-xs font-bold shadow transition flex items-center gap-1.5">
+            ${state.gameState.step + 1 < gameData.questions.length ? 'ข้อต่อไป' : 'ดูสรุปคะแนนภารกิจ'} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function nextGameStep() {
+      state.gameState.step++;
+      state.gameState.answered = false;
+      renderGameStep();
+    }
+
+    function updateCompleteButtonUI() {
+      const btn = document.getElementById('complete-lesson-btn');
+      const done = isCourseCompletedByUser(state.activeCourseId);
+      if (done) {
+        btn.className = 'px-5 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm shrink-0 bg-lxYellow-400 text-slate-950 hover:bg-lxYellow-300';
+        btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i> <span>เรียนจบบทเรียนนี้แล้ว</span>`;
+      } else {
+        btn.className = 'px-5 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm shrink-0 bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 text-white hover:opacity-95';
+        btn.innerHTML = `<i data-lucide="circle" class="w-5 h-5"></i> <span>บันทึกว่าเรียนจบแล้ว</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function toggleCompleteLesson() {
+      if (!state.currentUser) {
+        showToast('กรุณาเข้าสู่ระบบก่อนบันทึกความก้าวหน้าการเรียน', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      const key = `${state.currentUser.id}_${state.activeCourseId}`;
+      const existingIdx = state.progress.findIndex(p => p.key === key);
+      const newStatus = existingIdx >= 0 ? !(String(state.progress[existingIdx].completed) === 'true') : true;
+
+      const record = {
+        key,
+        userId: state.currentUser.id,
+        courseId: state.activeCourseId,
+        completed: String(newStatus),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx >= 0) state.progress[existingIdx] = record;
+      else state.progress.push(record);
+
+      if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+        await postToBackend({ action: 'syncProgress', record });
+      } else {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+      }
+
+      updateCompleteButtonUI();
+      showToast(newStatus ? 'ยินดีด้วย! บันทึกการเรียนจบเรียบร้อยแล้ว' : 'ยกเลิกสถานะเรียนจบแล้ว', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. MY LEARNING VIEW
+    // -----------------------------------------------------------------------
+    function renderMyLearning() {
+      if (!state.currentUser) return;
+      const completedIds = state.progress
+        .filter(p => p.userId === state.currentUser.id && String(p.completed) === 'true')
+        .map(p => p.courseId);
+
+      const total = state.courses.length;
+      const doneCount = completedIds.length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('my-completed-count').textContent = `${doneCount} / ${total}`;
+      document.getElementById('my-progress-percent').textContent = `${pct}%`;
+
+      const list = document.getElementById('my-learning-list');
+      list.innerHTML = state.courses.map(c => {
+        const isDone = completedIds.includes(c.id);
+        return `
+          <div onclick="openLesson('${c.id}')" class="bg-white p-5 rounded-2xl border ${isDone ? 'border-lxYellow-400 bg-lxYellow-50/30' : 'border-slate-200'} flex items-center justify-between gap-4 cursor-pointer hover:shadow-md transition">
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold text-lxPurple-600">${c.category}</span>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base">${c.title}</h4>
+              <p class="text-xs text-slate-500">${c.instructor}</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${isDone ? 'bg-lxYellow-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">
+              ${isDone ? '✓ สำเร็จแล้ว' : 'ยังไม่เรียน'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. ADMIN BACKEND & MINI-GAME BUILDER
+    // -----------------------------------------------------------------------
+    function switchAdminTab(tab) {
+      const panelCourses = document.getElementById('admin-panel-courses');
+      const panelUsers = document.getElementById('admin-panel-users');
+      const btnCourses = document.getElementById('admin-tab-courses');
+      const btnUsers = document.getElementById('admin-tab-users');
+
+      if (tab === 'courses') {
+        panelCourses.classList.remove('hidden');
+        panelUsers.classList.add('hidden');
+        btnCourses.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lxBlue-600 text-white transition';
+        btnUsers.className = 'px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
+      } else {
+        panelCourses.classList.add('hidden');
+        panelUsers.classList.remove('hidden');
+        btnUsers.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-lxPurple-600 text-white transition';
+        btnCourses.className = 'px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
+      }
+    }
+
+    function renderAdminPanels() {
+      const cTbody = document.getElementById('admin-courses-tbody');
+      cTbody.innerHTML = state.courses.map(c => {
+        const gData = getCourseGameData(c);
+        const qCount = gData && gData.questions ? gData.questions.length : 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900">${c.title}</div>
+              <div class="text-xs text-slate-500">โดย ${c.instructor}</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-lxBlue-50 text-lxBlue-700 text-xs font-semibold">${c.category}</span></td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-lxPurple-50 text-lxPurple-700 text-xs font-semibold">
+                <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> ${qCount} ข้อคำถาม
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right space-x-1">
+              <button onclick="openCourseEditor('${c.id}')" class="px-3 py-1.5 rounded-lg bg-lxYellow-100 hover:bg-lxYellow-300 text-slate-900 text-xs font-semibold transition">แก้ไข / ตั้งค่าเกม</button>
+              <button onclick="confirmDeleteCourse('${c.id}', '${String(c.title).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const uTbody = document.getElementById('admin-users-tbody');
+      uTbody.innerHTML = state.users.map(u => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4 font-semibold text-slate-900">${u.name}</td>
+          <td class="py-3.5 px-4 text-slate-600">${u.email}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${u.role === 'admin' ? 'bg-lxPurple-100 text-lxPurple-700' : 'bg-lxBlue-50 text-lxBlue-700'}">
+              ${u.role === 'admin' ? 'Admin' : 'Student'}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-emerald-700 font-medium flex items-center gap-1">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> เข้ารหัสป้องกันแล้ว
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="toggleUserRole('${u.id}', '${u.role}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+              สลับเป็น ${u.role === 'admin' ? 'Student' : 'Admin'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function addGameQuestionRow(qData = null) {
+      const container = document.getElementById('game-questions-editor');
+      const idx = container.children.length + 1;
+
+      const itemVal = qData ? qData.item : '';
+      const detailVal = qData ? qData.detail : '';
+      const optA = qData && qData.options[0] ? qData.options[0].text : '';
+      const fbA = qData && qData.options[0] ? qData.options[0].feedback : '';
+      const optB = qData && qData.options[1] ? qData.options[1].text : '';
+      const fbB = qData && qData.options[1] ? qData.options[1].feedback : '';
+      const correctIdx = qData && qData.options[1] && qData.options[1].correct ? '1' : '0';
+
+      const card = document.createElement('div');
+      card.className = 'game-q-card bg-white rounded-2xl p-4 border border-lxPurple-200 shadow-sm space-y-3';
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <span class="text-xs font-bold text-lxPurple-700">ข้อคำถามที่ ${idx}</span>
+          <button type="button" onclick="this.closest('.game-q-card').remove()" class="text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ลบข้อนี้
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">สถานการณ์ / คำถาม *</label>
+            <input type="text" class="gq-item w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-lxPurple-500 focus:outline-none" placeholder="เช่น มีลิงก์แจกเพชรเกมฟรีเด้งขึ้นมา..." value="${escapeHtmlAttr(itemVal)}" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">คำอธิบายเสริม (ไม่บังคับ)</label>
+            <input type="text" class="gq-detail w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-lxPurple-500 focus:outline-none" placeholder="เช่น ลองวิเคราะห์ว่าจะรับมืออย่างไร" value="${escapeHtmlAttr(detailVal)}" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-[11px] font-bold text-lxBlue-700">ตัวเลือก ก</label>
+            <input type="text" class="gq-opt-a w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" placeholder="ข้อความตัวเลือก ก" value="${escapeHtmlAttr(optA)}" />
+            <input type="text" class="gq-fb-a w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" placeholder="คำอธิบายเมื่อเด็กเลือก ก" value="${escapeHtmlAttr(fbA)}" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-[11px] font-bold text-lxPurple-700">ตัวเลือก ข</label>
+            <input type="text" class="gq-opt-b w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" placeholder="ข้อความตัวเลือก ข" value="${escapeHtmlAttr(optB)}" />
+            <input type="text" class="gq-fb-b w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" placeholder="คำอธิบายเมื่อเด็กเลือก ข" value="${escapeHtmlAttr(fbB)}" />
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="text-[11px] font-semibold text-slate-700">เฉลยที่ถูกต้อง:</label>
+          <select class="gq-correct px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold text-emerald-700">
+            <option value="0" ${correctIdx === '0' ? 'selected' : ''}>ตัวเลือก ก ถูกต้อง</option>
+            <option value="1" ${correctIdx === '1' ? 'selected' : ''}>ตัวเลือก ข ถูกต้อง</option>
+          </select>
+        </div>
+      `;
+      container.appendChild(card);
+      lucide.createIcons();
+    }
+
+    function collectGameDataFromEditor() {
+      const title = document.getElementById('edit-game-title').value.trim();
+      const instruction = document.getElementById('edit-game-instruction').value.trim();
+      const cards = document.querySelectorAll('#game-questions-editor .game-q-card');
+      const questions = [];
+
+      cards.forEach(card => {
+        const item = card.querySelector('.gq-item').value.trim();
+        const detail = card.querySelector('.gq-detail').value.trim();
+        const optA = card.querySelector('.gq-opt-a').value.trim();
+        const fbA = card.querySelector('.gq-fb-a').value.trim();
+        const optB = card.querySelector('.gq-opt-b').value.trim();
+        const fbB = card.querySelector('.gq-fb-b').value.trim();
+        const correctIdx = card.querySelector('.gq-correct').value;
+
+        if (item && optA && optB) {
+          questions.push({
+            item,
+            detail,
+            options: [
+              { text: optA, correct: correctIdx === '0', feedback: fbA || (correctIdx === '0' ? 'ถูกต้องครับ!' : 'ลองทบทวนดูใหม่อีกครั้งนะ') },
+              { text: optB, correct: correctIdx === '1', feedback: fbB || (correctIdx === '1' ? 'ถูกต้องครับ!' : 'ลองทบทวนดูใหม่อีกครั้งนะ') }
+            ]
+          });
+        }
+      });
+
+      if (questions.length === 0) return "";
+      return JSON.stringify({
+        title: title || 'ภารกิจฝึกคิดหลังดูคลิป',
+        instruction: instruction || 'เลือกคำตอบที่ถูกต้องที่สุดในแต่ละสถานการณ์',
+        questions
+      });
+    }
+
+    function openCourseEditor(courseId = null) {
+      const modal = document.getElementById('editor-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const qContainer = document.getElementById('game-questions-editor');
+      qContainer.innerHTML = '';
+
+      if (courseId) {
+        const c = state.courses.find(item => item.id === courseId);
+        document.getElementById('editor-modal-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-lxYellow-500"></i> แก้ไขเนื้อหาบทเรียนและมินิเกม`;
+        document.getElementById('edit-course-id').value = c.id;
+        document.getElementById('edit-title').value = c.title;
+        document.getElementById('edit-category').value = c.category;
+        document.getElementById('edit-instructor').value = c.instructor;
+        document.getElementById('edit-duration').value = c.duration || '15 นาที';
+        document.getElementById('edit-video').value = c.videoUrl || '';
+        document.getElementById('edit-cover').value = c.coverUrl || '';
+        document.getElementById('edit-content').value = c.content;
+
+        const gData = getCourseGameData(c);
+        document.getElementById('edit-game-title').value = gData ? (gData.title || '') : '';
+        document.getElementById('edit-game-instruction').value = gData ? (gData.instruction || '') : '';
+        if (gData && gData.questions) {
+          gData.questions.forEach(q => addGameQuestionRow(q));
+        }
+      } else {
+        document.getElementById('editor-modal-title').innerHTML = `<i data-lucide="sparkles" class="w-5 h-5 text-lxPurple-600"></i> เพิ่มเนื้อหาบทเรียนและมินิเกมใหม่`;
+        document.getElementById('course-form').reset();
+        document.getElementById('edit-course-id').value = '';
+        document.getElementById('edit-game-title').value = '';
+        document.getElementById('edit-game-instruction').value = '';
+        addGameQuestionRow();
+      }
+      lucide.createIcons();
+    }
+
+    function closeCourseEditor() {
+      document.getElementById('editor-modal').classList.add('hidden');
+      document.getElementById('editor-modal').classList.remove('flex');
+    }
+
+    async function saveCourse(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-course-id').value || ('LX' + Date.now());
+      const existing = state.courses.find(c => c.id === id);
+
+      const courseObj = {
+        id,
+        title: document.getElementById('edit-title').value.trim(),
+        category: document.getElementById('edit-category').value,
+        instructor: document.getElementById('edit-instructor').value.trim(),
+        duration: document.getElementById('edit-duration').value.trim() || '15 นาที',
+        videoUrl: document.getElementById('edit-video').value.trim(),
+        coverUrl: document.getElementById('edit-cover').value.trim(),
+        content: document.getElementById('edit-content').value.trim(),
+        gameData: collectGameDataFromEditor(),
+        views: existing ? existing.views : 0,
+        createdAt: existing ? existing.createdAt : new Date().toISOString().split('T')[0]
+      };
+
+      const idx = state.courses.findIndex(c => c.id === id);
+      if (idx >= 0) state.courses[idx] = courseObj;
+      else state.courses.unshift(courseObj);
+
+      if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+        await postToBackend({ action: 'saveCourse', course: courseObj });
+      } else {
+        localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(state.courses));
+      }
+
+      closeCourseEditor();
+      renderCourses();
+      renderAdminPanels();
+      showToast('บันทึกบทเรียนและมินิเกมเรียบร้อยแล้ว!', 'success');
+    }
+
+    function confirmDeleteCourse(id, title) {
+      showConfirmModal(
+        'ยืนยันการลบบทเรียน',
+        `คุณต้องการลบบทเรียน "${title}" ออกจากระบบ LEARNEX ใช่หรือไม่?`,
+        async () => {
+          state.courses = state.courses.filter(c => c.id !== id);
+          if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+            await postToBackend({ action: 'deleteCourse', id });
+          } else {
+            localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(state.courses));
+          }
+          renderCourses();
+          renderAdminPanels();
+          showToast('ลบบทเรียนออกจากระบบแล้ว', 'info');
+        }
+      );
+    }
+
+    async function toggleUserRole(userId, currentRole) {
+      const newRole = currentRole === 'admin' ? 'student' : 'admin';
+      if (WEB_APP_URL && WEB_APP_URL.trim() !== "") {
+        await postToBackend({ action: 'updateUserRole', userId, role: newRole });
+        await syncFromBackend(false);
+      } else {
+        const localUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+        const target = localUsers.find(u => u.id === userId);
+        if (target) target.role = newRole;
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(localUsers));
+        loadFromLocalFallback();
+      }
+      renderAdminPanels();
+      showToast(`อัปเดตสิทธิ์ผู้ใช้งานเป็น ${newRole} เรียบร้อย`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. REPORTS & ANALYTICS
+    // -----------------------------------------------------------------------
+    function renderReports() {
+      const totalViews = state.courses.reduce((sum, c) => sum + (Number(c.views) || 0), 0);
+      const totalCompletions = state.progress.filter(p => String(p.completed) === 'true').length;
+
+      document.getElementById('stat-total-users').textContent = state.users.length;
+      document.getElementById('stat-total-courses').textContent = state.courses.length;
+      document.getElementById('stat-total-views').textContent = totalViews.toLocaleString();
+      document.getElementById('stat-total-completions').textContent = totalCompletions.toLocaleString();
+
+      const tbody = document.getElementById('report-table-body');
+      tbody.innerHTML = state.courses.map(c => {
+        const doneCount = state.progress.filter(p => p.courseId === c.id && String(p.completed) === 'true').length;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-medium text-slate-900">${c.title}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${c.category}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${c.instructor}</td>
+            <td class="py-3 px-4 text-center font-semibold text-lxBlue-600">${c.views || 0}</td>
+            <td class="py-3 px-4 text-center font-semibold text-lxPurple-600">${doneCount}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const catCounts = {};
+      state.courses.forEach(c => { catCounts[c.category] = (catCounts[c.category] || 0) + 1; });
+
+      if (state.charts.category) state.charts.category.destroy();
+      state.charts.category = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catCounts),
+          datasets: [{
+            data: Object.values(catCounts),
+            backgroundColor: ['#2563eb', '#9333ea', '#facc15', '#3b82f6', '#a855f7'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const topCourses = [...state.courses].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+      if (state.charts.views) state.charts.views.destroy();
+      state.charts.views = new Chart(document.getElementById('viewsChart'), {
+        type: 'bar',
+        data: {
+          labels: topCourses.map(c => String(c.title).slice(0, 18) + '...'),
+          datasets: [{
+            label: 'ยอดเข้าชม (ครั้ง)',
+            data: topCourses.map(c => c.views || 0),
+            backgroundColor: ['#2563eb', '#7e22ce', '#eab308', '#3b82f6', '#9333ea'],
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function exportReportCSV() {
+      const headers = ['ID', 'ชื่อบทเรียน', 'หมวดหมู่', 'ผู้สอน', 'ยอดเข้าชม', 'จำนวนผู้เรียนจบ'];
+      const rows = state.courses.map(c => {
+        const doneCount = state.progress.filter(p => p.courseId === c.id && String(p.completed) === 'true').length;
+        return [c.id, `"${c.title}"`, `"${c.category}"`, `"${c.instructor}"`, c.views || 0, doneCount].join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `learnex_report_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('ดาวน์โหลดไฟล์รายงาน CSV เรียบร้อยแล้ว', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. UI UTILITIES
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-lxBlue-700 text-white border border-lxYellow-400/50',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-lxPurple-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type]} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transform transition-all duration-300`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-cancel-btn').onclick = cleanup;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
