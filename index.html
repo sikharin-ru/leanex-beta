@@ -120,6 +120,9 @@
           <button onclick="navigate('home')" data-nav="home" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
             <i data-lucide="compass" class="w-4 h-4"></i> คลังบทเรียน
           </button>
+          <button onclick="navigate('mini-games')" data-nav="mini-games" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-lxPurple-600"></i> โหมดเกมมินิ
+          </button>
           <button onclick="navigate('my-learning')" data-nav="my-learning" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
             <i data-lucide="award" class="w-4 h-4"></i> การเรียนของฉัน
           </button>
@@ -165,6 +168,9 @@
     <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
       <button onclick="navigate('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
         <i data-lucide="compass" class="w-4 h-4 text-lxBlue-600"></i> คลังบทเรียน
+      </button>
+      <button onclick="navigate('mini-games'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-lxPurple-600"></i> โหมดเกมมินิ
       </button>
       <button onclick="navigate('my-learning'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-lxBlue-50 flex items-center gap-2">
         <i data-lucide="award" class="w-4 h-4 text-lxPurple-600"></i> การเรียนของฉัน
@@ -562,6 +568,83 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 6: MINI-GAMES ARCADE MODE ==================== -->
+    <section id="view-mini-games" class="hidden space-y-6">
+      <div class="ai-hero-mesh text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-lxYellow-300 border border-lxYellow-400/30">
+            <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> LEARNEX Mini-Game Arcade
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">โหมดเกมมินิฝึกทักษะ AI & ดิจิทัล</h1>
+          <p class="text-sm text-blue-100">เลือกเกมที่ต้องการเพื่อเข้าเล่นผจญภัยและทดสอบความรู้ด้าน AI และความฉลาดทางดิจิทัล</p>
+        </div>
+        <button onclick="navigate('home')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition flex items-center gap-2 shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับสู่คลังบทเรียน
+        </button>
+      </div>
+
+      <!-- 2 Mini-Game Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- การ์ดเกมที่ 1 -->
+        <article class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-lxBlue-400 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <div class="relative h-48 bg-gradient-to-br from-lxBlue-600 via-lxBlue-700 to-lxPurple-700 p-6 flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center justify-between relative z-10">
+              <span class="px-3 py-1 rounded-full bg-lxYellow-400 text-slate-950 text-xs font-bold shadow">การ์ดเกมที่ 1</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs font-semibold border border-white/20">2D Adventure</span>
+            </div>
+            <div class="relative z-10 flex items-center gap-3 text-white">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-lxYellow-300 border border-white/20">
+                <i data-lucide="gamepad-2" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold leading-tight">LEARNEX Mario-Style 2D Adventure</h2>
+                <p class="text-xs text-blue-100 mt-0.5">เกมผจญภัยตะลุยด่าน 2 มิติ สไตล์มาริโอ้</p>
+              </div>
+            </div>
+            <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-lxYellow-400/20 blur-2xl pointer-events-none"></div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+            <p class="text-sm text-slate-600 leading-relaxed">
+              ผจญภัยกระโดดเก็บคะแนนและฝ่าด่านอุปสรรคในโลก 2 มิติ พร้อมเรียนรู้ทักษะและภารกิจสนุกๆ จากระบบ LEARNEX
+            </p>
+            <a href="https://sites.google.com/rumail.ru.ac.th/learnex-mario-style-2d-adventu/full-page-embed" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-lxBlue-600 to-lxPurple-600 hover:opacity-95 text-white font-bold text-sm shadow-md shadow-lxBlue-600/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4 fill-current text-lxYellow-300"></i> เข้าเล่นเกมที่ 1
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- การ์ดเกมที่ 2 -->
+        <article class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-lxPurple-400 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <div class="relative h-48 bg-gradient-to-br from-lxPurple-600 via-lxPurple-700 to-lxBlue-900 p-6 flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center justify-between relative z-10">
+              <span class="px-3 py-1 rounded-full bg-lxYellow-400 text-slate-950 text-xs font-bold shadow">การ์ดเกมที่ 2</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs font-semibold border border-white/20">AI & Digital Literacy</span>
+            </div>
+            <div class="relative z-10 flex items-center gap-3 text-white">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-lxYellow-300 border border-white/20">
+                <i data-lucide="cpu" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold leading-tight">LEARNEX 2D AI & Digital Literacy</h2>
+                <p class="text-xs text-purple-100 mt-0.5">เกม 2 มิติ เสริมสร้างความรู้เท่าทัน AI และดิจิทัล</p>
+              </div>
+            </div>
+            <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-lxBlue-500/25 blur-2xl pointer-events-none"></div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+            <p class="text-sm text-slate-600 leading-relaxed">
+              ฝึกฝนทักษะการรู้เท่าทันเทคโนโลยี AI และความปลอดภัยทางดิจิทัลผ่านรูปแบบเกม 2 มิติที่เข้าใจง่ายและสนุกสนาน
+            </p>
+            <a href="https://sites.google.com/rumail.ru.ac.th/learnex-2d-ai-digital-literacy/full-page-embed" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-lxPurple-600 to-lxBlue-600 hover:opacity-95 text-white font-bold text-sm shadow-md shadow-lxPurple-600/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4 fill-current text-lxYellow-300"></i> เข้าเล่นเกมที่ 2
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer -->
@@ -860,18 +943,6 @@
         content: '🎯 โฟกัสของบทเรียน:\nเติบโตเป็นพลเมืองดิจิทัลที่ดีในยุค AI รู้จักใช้เทคโนโลยีอย่างสร้างสรรค์ ซื่อสัตย์ และมีน้ำใจต่อผู้อื่น\n\n📌 3 หลักปฏิบัติของพลเมืองดิจิทัล ป.6:\n1. ใช้ AI ช่วยเรียนอย่างซื่อสัตย์: ให้ AI ช่วยอธิบายเรื่องที่สงสัยหรือช่วยคิดไอเดีย แล้วนำมาเรียบเรียงด้วยความเข้าใจของตนเอง ไม่ก๊อปปี้ส่งครูทั้งดุ้น\n2. ไม่ใช้ AI ทำร้ายใคร: ไม่นำรูปเพื่อนหรือคุณครูไปตัดต่อล้อเลียน กลั่นแกล้ง (Cyberbullying) หรือสร้างข่าวปลอม\n3. เป็นฮีโร่เตือนภัย: เมื่อเห็นเพื่อนกำลังจะกดลิงก์สแกมเมอร์ หรือแชร์ข่าวปลอม ให้รีบเตือนสติด้วยความหวังดี',
         views: 172,
         createdAt: '2026-11-24'
-      },
-      {
-        id: 'CH06',
-        title: 'โหมดทดสอบมินิเกม 2D',
-        category: 'GAME',
-        instructor: 'Teacher',
-        duration: '00 นาที',
-        videoUrl: 'https://sites.google.com/rumail.ru.ac.th/learnex-2d-ai-digital-literacy?usp=sharing',
-        coverUrl: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80',
-        content: '🎯 โฟกัสของบทเรียน:\nเติบโตเป็นพลเมืองดิจิทัลที่ดีในยุค AI รู้จักใช้เทคโนโลยีอย่างสร้างสรรค์ ซื่อสัตย์ และมีน้ำใจต่อผู้อื่น\n\n📌 3 หลักปฏิบัติของพลเมืองดิจิทัล ป.6:\n1. ใช้ AI ช่วยเรียนอย่างซื่อสัตย์: ให้ AI ช่วยอธิบายเรื่องที่สงสัยหรือช่วยคิดไอเดีย แล้วนำมาเรียบเรียงด้วยความเข้าใจของตนเอง ไม่ก๊อปปี้ส่งครูทั้งดุ้น\n2. ไม่ใช้ AI ทำร้ายใคร: ไม่นำรูปเพื่อนหรือคุณครูไปตัดต่อล้อเลียน กลั่นแกล้ง (Cyberbullying) หรือสร้างข่าวปลอม\n3. เป็นฮีโร่เตือนภัย: เมื่อเห็นเพื่อนกำลังจะกดลิงก์สแกมเมอร์ หรือแชร์ข่าวปลอม ให้รีบเตือนสติด้วยความหวังดี',
-        views: 172,
-        createdAt: '2026-11-24'
       }
     ];
 
@@ -1084,7 +1155,7 @@
     }
 
     /**
-     * เข้าสู่โหมดทดสอบการใช้งาน (Admin หรือ นักเรียน) ได้ทันทีในคลิกเดียว
+- เข้าสู่โหมดทดสอบการใช้งาน (Admin หรือ นักเรียน) ได้ทันทีในคลิกเดียว
      */
     function enterDemoMode(role) {
       if (!ENABLE_DEMO_MODE) return;
@@ -1400,7 +1471,7 @@
         return;
       }
 
-      ['home', 'lesson', 'my-learning', 'reports', 'admin'].forEach(v => {
+      ['home', 'lesson', 'my-learning', 'reports', 'admin', 'mini-games'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
@@ -1448,10 +1519,10 @@
     }
 
     /**
-     * ดึงข้อมูลมินิเกมของบทเรียน:
-     * 1) ใช้ข้อมูลที่แอดมินสร้างเองใน course.gameData ก่อน
-     * 2) หากไม่มี ใช้เกมมาตรฐานจากรหัสบทเรียน (CH01-CH05)
-     * 3) หากเพิ่มบทเรียนใหม่ใน Sheet จับคู่จากชื่อบทหรือหมวดหมู่อัตโนมัติ
+- ดึงข้อมูลมินิเกมของบทเรียน:
+- 1) ใช้ข้อมูลที่แอดมินสร้างเองใน course.gameData ก่อน
+- 2) หากไม่มี ใช้เกมมาตรฐานจากรหัสบทเรียน (CH01-CH05)
+- 3) หากเพิ่มบทเรียนใหม่ใน Sheet จับคู่จากชื่อบทหรือหมวดหมู่อัตโนมัติ
      */
     function getCourseGameData(course) {
       if (!course) return null;
